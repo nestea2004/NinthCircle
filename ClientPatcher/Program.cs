@@ -56,6 +56,12 @@ Ninth[] spells =
         new(SpellId.RegenerationSelf7, SpellId.RegenerationSelf8, 9034),
         new(SpellId.RejuvenationSelf7, SpellId.RejuvenationSelf8, 9035),
         new(SpellId.ManaRenewalSelf7, SpellId.ManaRenewalSelf8, 9036),
+        new(SpellId.HealthToManaSelf7, SpellId.HealthToManaSelf8, 9072, Transfer: true),
+        new(SpellId.HealthToStaminaSelf7, SpellId.HealthToStaminaSelf8, 9073, Transfer: true),
+        new(SpellId.ManaToHealthSelf7, SpellId.ManaToHealthSelf8, 9074, Transfer: true),
+        new(SpellId.ManaToStaminaSelf7, SpellId.ManaToStaminaSelf8, 9075, Transfer: true),
+        new(SpellId.StaminaToHealthSelf7, SpellId.StaminaToHealthSelf8, 9076, Transfer: true),
+        new(SpellId.StaminaToManaSelf7, SpellId.StaminaToManaSelf8, 9077, Transfer: true),
         new(SpellId.BloodDrinkerSelf7, SpellId.BloodDrinkerSelf8, 9037),
         new(SpellId.DefenderSelf7, SpellId.DefenderSelf8, 9038),
         new(SpellId.HeartSeekerSelf7, SpellId.HeartSeekerSelf8, 9039),
@@ -141,7 +147,7 @@ foreach (var s in spells)
     var nine = Copy(eight);
     nine.MetaSpellId = s.Id;
     nine.Name = FamilyName(eight.Name.Value) + NameSuffix;
-    nine.Description = NextDescription(eight.Description.Value, seven?.Description.Value, s.Id, s.Shows, EffectScale);
+    nine.Description = NextDescription(eight.Description.Value, seven?.Description.Value, s.Id, s.Shows, EffectScale, s.Transfer);
     nine.BaseMana = NextU(eight.BaseMana, seven?.BaseMana);
     //The client works out a spell's level from Power and has no level 9 filter, so a IX Power (500+)
     //hides the spell from every spellbook filter. Keep the VIII Power on the client so the spells list
@@ -224,7 +230,7 @@ static string FamilyName(string name)
 
 //"...by 45 points" (VII) and "...by 50 points" (VIII) -> "...by 55 points" (IX).
 //Only used when the VII and VIII texts are worded the same apart from their numbers.
-static string NextDescription(string eight, string? seven, uint id, double? shows, double scale)
+static string NextDescription(string eight, string? seven, uint id, double? shows, double scale, bool transfer = false)
 {
     var number = new Regex(@"\d+(?:\.\d+)?");
     if (seven is null)
@@ -256,7 +262,7 @@ static string NextDescription(string eight, string? seven, uint id, double? show
             return shows.Value.ToString(CultureInfo.InvariantCulture);
         //Same as the mod's EffectScale: the VIII number times the scale (a "65%" bonus scales as a bonus)
         if (scale > 0)
-            next = b * scale;
+            next = transfer && b <= 100 ? 100 - (100 - b) / scale : b * scale;
         var decimals = m.Value.Contains('.') ? m.Value.Length - m.Value.IndexOf('.') - 1 : 0;
         return Math.Round(next, decimals).ToString("F" + decimals, CultureInfo.InvariantCulture);
     });
@@ -266,4 +272,5 @@ static double Next(double eight, double? seven) => seven is null ? eight : eight
 static uint NextU(uint eight, uint? seven) => (uint)Math.Max(0, Math.Round(Next(eight, seven)));
 
 //Shows: the value the server mod uses in place of the VII -> VIII step (its StatModVal override), as shown in the description
-record Ninth(SpellId Previous, SpellId Template, uint Id, double? Shows = null);
+//Transfer: vital transfer spell. The mod divides its loss by EffectScale and multiplies its cap, so "gives 75%" and "maximum of 350" move that way
+record Ninth(SpellId Previous, SpellId Template, uint Id, double? Shows = null, bool Transfer = false);

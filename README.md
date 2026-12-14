@@ -220,7 +220,7 @@ The below updates the `Adepts` `EquipmentSet` to have two tiers (@ 3/4 equipped)
 
 ## Level 9 spells (Ninth Circle)
 
-`NinthCircle.cs` adds level 9 ("IX") versions of 71 self buffs and war spells. Each one is built at startup from its family's **VII** and **VIII** (Incantation) spells, read from your own dat and world database:
+`NinthCircle.cs` adds level 9 ("IX") versions of 77 self buffs, vital transfers and war spells. Each one is built at startup from its family's **VII** and **VIII** (Incantation) spells, read from your own dat and world database:
 
 ```
 IX = VIII + (VIII - VII)
@@ -232,6 +232,7 @@ That rule sets base mana and duration. Effect values are a major step up instead
 * **Attributes and skill masteries** (9001–9022): +80
 * **Armor Self** (9023) and **Impenetrability** (9043): +500 armor
 * **Fire, Cold, Acid, Lightning, Blade, Piercing and Bludgeon Protection** (9024–9030): 85% less damage taken (`StatModVal` 0.15)
+* **Vital transfers** (9072–9077, Health/Mana/Stamina to each other): drain the same share as VIII, lose `EffectScale` times less on the way, and have a cap `EffectScale` times higher
 
 The fixed values are `StatModVal` entries in the spell list, so you can change them in `Settings.json`.
 
@@ -253,7 +254,7 @@ A few fixes keep the numbers sane:
 | `MinPower` | `440` | Power (casting difficulty) of every IX spell, and the level 9 threshold. Must be above 400 |
 | `EffectScale` | `1.75` | VIII effect × this for spells without a fixed value. `null` uses the VII → VIII step |
 | `NameSuffix` | `" IX"` | "Incantation of Strength Self" becomes "Strength Self IX" |
-| `Spells` | 71 entries | `Previous` (VII), `Template` (VIII), `Id` |
+| `Spells` | 77 entries (spells added in a later version are appended to an older saved list automatically) | `Previous` (VII), `Template` (VIII), `Id` |
 
 Any entry can override the extrapolation with `Name`, `StatModVal`, `BaseIntensity`, `Variance`, `Boost`, `BoostVariance`, `Power`, `BaseMana` or `Duration`:
 
@@ -290,7 +291,7 @@ Using her:
 
 `NinthCircle.Trainer` settings: `Enabled`, `WeenieClassId`, `Name`, `Cost`, `CurrencyWcid`, `CurrencyName`, `Quest`, `Location`. Because the in-memory trainer reads the spell list from settings, she always teaches whatever spells are configured.
 
-**If you do have database access**, `SQL/900900 Archmage of the Ninth Circle.sql` is still included. When a weenie or quest with the same id or name already exists in the database, the mod uses that one and doesn't build its own. You can then spawn her with `/createinst 900900` as usual. Note that the SQL version's spell list is fixed at the 71 default ids.
+**If you do have database access**, `SQL/900900 Archmage of the Ninth Circle.sql` is still included. When a weenie or quest with the same id or name already exists in the database, the mod uses that one and doesn't build its own. You can then spawn her with `/createinst 900900` as usual. Note that the SQL version's spell list is fixed at the first 71 ids, so it doesn't teach the vital transfers (9072–9077). Use `/learnninth` for those.
 
 ### Commands
 
@@ -301,7 +302,7 @@ Using her:
 
 ### Client caveat
 
-The retail client draws the spellbook from its own `client_portal.dat`, which has no spell ids 9001–9071. The server side works fully: learning, casting with `/castspell`, stacking and damage. But a stock client may show these spells as blank or unknown, or not list them at all, until its spell table has matching entries. A custom client (or a patched dat) that knows these ids is needed for them to appear and be castable from the spellbar.
+The retail client draws the spellbook from its own `client_portal.dat`, which has no spell ids 9001–9077. The server side works fully: learning, casting with `/castspell`, stacking and damage. But a stock client may show these spells as blank or unknown, or not list them at all, until its spell table has matching entries. A custom client (or a patched dat) that knows these ids is needed for them to appear and be castable from the spellbar.
 
 ### Spell list
 
@@ -383,7 +384,7 @@ VII/VIII values shown are from ACE-World-16PY-Patches. "?" means the value lives
 
 ## Client patch (retail client)
 
-The retail client only shows spells that are in its own `client_portal.dat`. Spells 9001-9071 aren't there, so without this patch they don't appear in the spellbook, on favorites bars or in the buff list, even though the server applies them.
+The retail client only shows spells that are in its own `client_portal.dat`. Spells 9001-9077 aren't there, so without this patch they don't appear in the spellbook, on favorites bars or in the buff list, even though the server applies them.
 
 `ClientPatcher` adds them. Each IX spell copies its VIII spell (icon, school, category, components, effects) and gets the same name, mana and duration the server mod calculates. Its Power stays at the VIII value on the client, because the client works out the spellbook level from Power and has no IX filter. The server still uses the real IX Power. Numbers in the description are moved forward the same way.
 

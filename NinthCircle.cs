@@ -22,6 +22,9 @@ public class NinthSpell
     public uint? Power { get; set; }
     public uint? BaseMana { get; set; }
     public double? Duration { get; set; }
+    public float? Proportion { get; set; }
+    public float? LossPercent { get; set; }
+    public int? TransferCap { get; set; }
 
     public NinthSpell() { }
     public NinthSpell(SpellId previous, SpellId template, uint id)
@@ -106,6 +109,13 @@ public class NinthCircleSettings
         new(SpellId.RegenerationSelf7, SpellId.RegenerationSelf8, 9034),
         new(SpellId.RejuvenationSelf7, SpellId.RejuvenationSelf8, 9035),
         new(SpellId.ManaRenewalSelf7, SpellId.ManaRenewalSelf8, 9036),
+        // Life: vital transfers. Added after the first release, so they use the next free ids
+        new(SpellId.HealthToManaSelf7, SpellId.HealthToManaSelf8, 9072),
+        new(SpellId.HealthToStaminaSelf7, SpellId.HealthToStaminaSelf8, 9073),
+        new(SpellId.ManaToHealthSelf7, SpellId.ManaToHealthSelf8, 9074),
+        new(SpellId.ManaToStaminaSelf7, SpellId.ManaToStaminaSelf8, 9075),
+        new(SpellId.StaminaToHealthSelf7, SpellId.StaminaToHealthSelf8, 9076),
+        new(SpellId.StaminaToManaSelf7, SpellId.StaminaToManaSelf8, 9077),
         // Item: auras
         new(SpellId.BloodDrinkerSelf7, SpellId.BloodDrinkerSelf8, 9037),
         new(SpellId.DefenderSelf7, SpellId.DefenderSelf8, 9038),
@@ -163,6 +173,14 @@ public partial class PatchClass
         //Teach ACE that level 9 exists. Spell.Level walks MinPower from MaxSpellLevel downward.
         SpellFormula.MaxSpellLevel = Math.Max(originalMaxSpellLevel, 9u);
         SpellFormula.MinPower[9] = settings.MinPower;
+
+        //A Settings.json saved by an older version doesn't list spells added since. Add any default spell whose id is missing.
+        var missing = new NinthCircleSettings().Spells.Where(d => !settings.Spells.Any(x => x.Id == d.Id)).ToList();
+        if (missing.Count > 0)
+        {
+            settings.Spells.AddRange(missing);
+            ModManager.Log($"Level 9: added {missing.Count} new default spells ({string.Join(", ", missing.Select(x => x.Id))}) to the list from Settings.json");
+        }
 
         ninthSpells.Clear();
         foreach (var def in settings.Spells)
@@ -242,6 +260,14 @@ public partial class PatchClass
             if (def.BoostVariance is null && db8.BoostVariance is int boostVariance)
                 c.BoostVariance = (int)Math.Round(boostVariance * k);
         }
+
+        //Vital transfers: the drain proportion stays at VIII, less is lost on the way and the cap is raised
+        if (db8.LossPercent is float loss8)
+            c.LossPercent = def.LossPercent ?? (settings.EffectScale is float k2 ? (float)Math.Round(loss8 / k2, 4) : Math.Clamp(NextF(loss8, db7?.LossPercent) ?? loss8, 0f, 1f));
+        if (def.Proportion is not null)
+            c.Proportion = def.Proportion;
+        if (db8.TransferCap is int cap8 && cap8 > 0)
+            c.TransferCap = def.TransferCap ?? (settings.EffectScale is float k3 ? (int)Math.Round(cap8 * k3) : NextI(cap8, db7?.TransferCap));
 
         //Variance shrinks from VII to VIII on war spells; never let it go negative
         if (c.Variance < 0) c.Variance = 0;
@@ -325,6 +351,8 @@ public partial class PatchClass
             if (c.StatModVal is not null) sb.Append($", mod {c.StatModVal}");
             if (c.BaseIntensity is > 0) sb.Append($", dmg {c.BaseIntensity}-{c.BaseIntensity + c.Variance}");
             if (c.Boost is not null && c.Boost != 0) sb.Append($", boost {c.Boost}-{c.Boost + c.BoostVariance}");
+            if (c.LossPercent is not null) sb.Append($", loss {c.LossPercent:P0}");
+            if (c.TransferCap is > 0) sb.Append($", cap {c.TransferCap}");
             sb.Append(')');
         }
 
