@@ -49,6 +49,13 @@ public class NinthCircleSettings
     public string NameSuffix { get; set; } = " IX";
 
     /// <summary>
+    /// Effect values (stat mod, damage, variance, vital boost) are the VIII values times this, instead of VIII + (VIII - VII).
+    /// Multipliers like regeneration scale their bonus (1.6 -> 1 + 0.6 * 1.75 = 2.05). An entry's own overrides still win.
+    /// Set to null to use the VII -> VIII step.
+    /// </summary>
+    public float? EffectScale { get; set; } = 1.75f;
+
+    /// <summary>
     /// Spell ids must stay below 65536 (the client spell update packet uses a ushort).
     /// If you change these, update the trainer NPC's TeachSpell actions to match.
     /// </summary>
@@ -107,7 +114,7 @@ public class NinthCircleSettings
         new(SpellId.SpiritDrinkerSelf7, SpellId.SpiritDrinkerSelf8, 9041),
         new(SpellId.HermeticLinkSelf7, SpellId.HermeticLinkSelf8, 9042),
         // Item: armor and banes
-        new(SpellId.Impenetrability7, SpellId.Impenetrability8, 9043),
+        new(SpellId.Impenetrability7, SpellId.Impenetrability8, 9043) { StatModVal = 500 },
         new(SpellId.BladeBane7, SpellId.BladeBane8, 9044),
         new(SpellId.PiercingBane7, SpellId.PiercingBane8, 9045),
         new(SpellId.BludgeonBane7, SpellId.BludgeonBane8, 9046),
@@ -219,6 +226,22 @@ public partial class PatchClass
         c.Variance = def.Variance ?? NextI(db8.Variance, db7?.Variance);
         c.Boost = def.Boost ?? NextI(db8.Boost, db7?.Boost);
         c.BoostVariance = def.BoostVariance ?? NextI(db8.BoostVariance, db7?.BoostVariance);
+
+        //Major boost: scale the VIII effect instead of taking one more VII -> VIII step
+        if (settings.EffectScale is float k)
+        {
+            var multiplicative = ((db8.StatModType ?? 0) & (uint)EnchantmentTypeFlags.Multiplicative) != 0;
+            if (def.StatModVal is null && db8.StatModVal is float v)
+                c.StatModVal = (float)Math.Round(multiplicative ? 1 + (v - 1) * k : v * k, 4);
+            if (def.BaseIntensity is null && db8.BaseIntensity is int baseIntensity)
+                c.BaseIntensity = (int)Math.Round(baseIntensity * k);
+            if (def.Variance is null && db8.Variance is int variance)
+                c.Variance = (int)Math.Round(variance * k);
+            if (def.Boost is null && db8.Boost is int boost)
+                c.Boost = (int)Math.Round(boost * k);
+            if (def.BoostVariance is null && db8.BoostVariance is int boostVariance)
+                c.BoostVariance = (int)Math.Round(boostVariance * k);
+        }
 
         //Variance shrinks from VII to VIII on war spells; never let it go negative
         if (c.Variance < 0) c.Variance = 0;

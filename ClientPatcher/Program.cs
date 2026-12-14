@@ -15,6 +15,7 @@ using DatReaderWriter.Types;
 // Usage: dotnet run -- <folder with client_portal.dat> [--dry-run]
 
 const string NameSuffix = " IX";    //NinthCircleSettings.NameSuffix
+const double EffectScale = 1.75;    //NinthCircleSettings.EffectScale. Use 0 if you set it to null in the mod
 
 //Same list as NinthCircleSettings.Spells, including its StatModVal overrides (the last number). Keep the two in step.
 Ninth[] spells =
@@ -61,7 +62,7 @@ Ninth[] spells =
         new(SpellId.SwiftKillerSelf7, SpellId.SwiftKillerSelf8, 9040),
         new(SpellId.SpiritDrinkerSelf7, SpellId.SpiritDrinkerSelf8, 9041),
         new(SpellId.HermeticLinkSelf7, SpellId.HermeticLinkSelf8, 9042),
-        new(SpellId.Impenetrability7, SpellId.Impenetrability8, 9043),
+        new(SpellId.Impenetrability7, SpellId.Impenetrability8, 9043, 500),
         new(SpellId.BladeBane7, SpellId.BladeBane8, 9044),
         new(SpellId.PiercingBane7, SpellId.PiercingBane8, 9045),
         new(SpellId.BludgeonBane7, SpellId.BludgeonBane8, 9046),
@@ -140,7 +141,7 @@ foreach (var s in spells)
     var nine = Copy(eight);
     nine.MetaSpellId = s.Id;
     nine.Name = FamilyName(eight.Name.Value) + NameSuffix;
-    nine.Description = NextDescription(eight.Description.Value, seven?.Description.Value, s.Id, s.Shows);
+    nine.Description = NextDescription(eight.Description.Value, seven?.Description.Value, s.Id, s.Shows, EffectScale);
     nine.BaseMana = NextU(eight.BaseMana, seven?.BaseMana);
     //The client works out a spell's level from Power and has no level 9 filter, so a IX Power (500+)
     //hides the spell from every spellbook filter. Keep the VIII Power on the client so the spells list
@@ -223,7 +224,7 @@ static string FamilyName(string name)
 
 //"...by 45 points" (VII) and "...by 50 points" (VIII) -> "...by 55 points" (IX).
 //Only used when the VII and VIII texts are worded the same apart from their numbers.
-static string NextDescription(string eight, string? seven, uint id, double? shows)
+static string NextDescription(string eight, string? seven, uint id, double? shows, double scale)
 {
     var number = new Regex(@"\d+(?:\.\d+)?");
     if (seven is null)
@@ -253,6 +254,9 @@ static string NextDescription(string eight, string? seven, uint id, double? show
             return m.Value;
         if (shows is not null && changing == 1)
             return shows.Value.ToString(CultureInfo.InvariantCulture);
+        //Same as the mod's EffectScale: the VIII number times the scale (a "65%" bonus scales as a bonus)
+        if (scale > 0)
+            next = b * scale;
         var decimals = m.Value.Contains('.') ? m.Value.Length - m.Value.IndexOf('.') - 1 : 0;
         return Math.Round(next, decimals).ToString("F" + decimals, CultureInfo.InvariantCulture);
     });

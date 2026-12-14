@@ -226,15 +226,14 @@ The below updates the `Adepts` `EquipmentSet` to have two tiers (@ 3/4 equipped)
 IX = VIII + (VIII - VII)
 ```
 
-That rule is applied to base mana, duration and every effect value (stat mod, damage, variance, vital boost). So the spells follow whatever progression your server already has, including any VII/VIII edits made above in `CustomSpells`.
+That rule sets base mana and duration. Effect values are a major step up instead:
 
-The defaults override that rule for the big buffs, so IX is a major step up rather than one more VIII-sized step:
-
+* **Most spells** (auras, banes, vitals, war damage): the VIII effect times `EffectScale` (default 1.75). Multipliers such as regeneration scale their bonus, so +60% becomes +105%. Set `EffectScale` to `null` to go back to the VII → VIII step.
 * **Attributes and skill masteries** (9001–9022): +80
-* **Armor Self** (9023): +500 armor
+* **Armor Self** (9023) and **Impenetrability** (9043): +500 armor
 * **Fire, Cold, Acid, Lightning, Blade, Piercing and Bludgeon Protection** (9024–9030): 85% less damage taken (`StatModVal` 0.15)
 
-These are `StatModVal` entries in the spell list, so you can change them in `Settings.json`.
+The fixed values are `StatModVal` entries in the spell list, so you can change them in `Settings.json`.
 
 A few fixes keep the numbers sane:
 
@@ -252,6 +251,7 @@ A few fixes keep the numbers sane:
 |---|---|---|
 | `Enabled` | `true` | |
 | `MinPower` | `440` | Power (casting difficulty) of every IX spell, and the level 9 threshold. Must be above 400 |
+| `EffectScale` | `1.75` | VIII effect × this for spells without a fixed value. `null` uses the VII → VIII step |
 | `NameSuffix` | `" IX"` | "Incantation of Strength Self" becomes "Strength Self IX" |
 | `Spells` | 71 entries | `Previous` (VII), `Template` (VIII), `Id` |
 
