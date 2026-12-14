@@ -15,6 +15,7 @@ using DatReaderWriter.Types;
 // Usage: dotnet run -- <folder with client_portal.dat> [--dry-run]
 
 const string NameSuffix = " IX";    //NinthCircleSettings.NameSuffix
+const double MinDuration = 10800;   //NinthCircleSettings.MinDuration (seconds)
 const double EffectScale = 1.75;    //NinthCircleSettings.EffectScale. Use 0 if you set it to null in the mod
 
 //Same list as NinthCircleSettings.Spells, including its StatModVal overrides (the last number). Keep the two in step.
@@ -202,7 +203,7 @@ foreach (var s in spells)
     //under VIII. The server mod still uses the real IX Power for casting.
     nine.Power = eight.Power;
     if (eight.Duration > 0)
-        nine.Duration = Next(eight.Duration, seven?.Duration);
+        nine.Duration = Math.Max(MinDuration, Next(eight.Duration, seven?.Duration));
     nine.DisplayOrder = eight.DisplayOrder + 1;
     while (usedOrders.Contains(nine.DisplayOrder))
         nine.DisplayOrder++;

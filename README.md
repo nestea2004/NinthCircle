@@ -226,7 +226,7 @@ The below updates the `Adepts` `EquipmentSet` to have two tiers (@ 3/4 equipped)
 IX = VIII + (VIII - VII)
 ```
 
-That rule sets base mana and duration. Effect values are a major step up instead:
+That rule sets base mana and duration, with durations at least `MinDuration` (3 hours). Effect values are a major step up instead:
 
 * **Most spells** (auras, banes, vitals, war damage): the VIII effect times `EffectScale` (default 1.75). Multipliers such as regeneration scale their bonus, so +60% becomes +105%. Set `EffectScale` to `null` to go back to the VII → VIII step.
 * **Attributes and skill masteries** (9001–9022): +80
@@ -253,6 +253,7 @@ A few fixes keep the numbers sane:
 |---|---|---|
 | `Enabled` | `true` | |
 | `MinPower` | `440` | Power (casting difficulty) of every IX spell, and the level 9 threshold. Must be above 400 |
+| `MinDuration` | `10800` | Shortest duration in seconds for IX spells that have one (3 hours) |
 | `EffectScale` | `1.75` | VIII effect × this for spells without a fixed value. `null` uses the VII → VIII step |
 | `NameSuffix` | `" IX"` | "Incantation of Strength Self" becomes "Strength Self IX" |
 | `Spells` | 125 entries (spells added in a later version are appended to an older saved list automatically) | `Previous` (VII), `Template` (VIII), `Id` |

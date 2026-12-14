@@ -59,6 +59,11 @@ public class NinthCircleSettings
     public float? EffectScale { get; set; } = 1.75f;
 
     /// <summary>
+    /// Shortest duration in seconds for any level 9 spell that has one (10800 = 3 hours). An entry's own Duration still wins.
+    /// </summary>
+    public double MinDuration { get; set; } = 10800;
+
+    /// <summary>
     /// Spell ids must stay below 65536 (the client spell update packet uses a ushort).
     /// If you change these, update the trainer NPC's TeachSpell actions to match.
     /// </summary>
@@ -285,7 +290,7 @@ public partial class PatchClass
         c.Power = def.Power ?? Math.Max(settings.MinPower, sb8.Power + 1);
         c.BaseMana = def.BaseMana ?? NextU(sb8.BaseMana, sb7?.BaseMana);
         if (sb8.Duration > 0)
-            c.Duration = def.Duration ?? Next(sb8.Duration, sb7?.Duration);
+            c.Duration = def.Duration ?? Math.Max(settings.MinDuration, Next(sb8.Duration, sb7?.Duration));
 
         //Effect values
         c.StatModVal = def.StatModVal ?? NextF(db8.StatModVal, db7?.StatModVal);
