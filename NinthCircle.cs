@@ -1,0 +1,282 @@
+using ACE.Database;
+
+namespace CustomSpells;
+
+/// <summary>
+/// One level 9 spell, built from the VII (Previous) and VIII (Template) spells of the same family.
+/// Every value it doesn't override is extrapolated as IX = VIII + (VIII - VII).
+/// </summary>
+public class NinthSpell
+{
+    public SpellId Previous { get; set; }
+    public SpellId Template { get; set; }
+    public uint Id { get; set; }
+
+    //Optional overrides. Leave null to follow the VII -> VIII progression.
+    public string? Name { get; set; }
+    public float? StatModVal { get; set; }
+    public int? BaseIntensity { get; set; }
+    public int? Variance { get; set; }
+    public int? Boost { get; set; }
+    public int? BoostVariance { get; set; }
+    public uint? Power { get; set; }
+    public uint? BaseMana { get; set; }
+    public double? Duration { get; set; }
+
+    public NinthSpell() { }
+    public NinthSpell(SpellId previous, SpellId template, uint id)
+    {
+        Previous = previous;
+        Template = template;
+        Id = id;
+    }
+}
+
+public class NinthCircleSettings
+{
+    public bool Enabled { get; set; } = true;
+
+    /// <summary>
+    /// Minimum Power (difficulty) of a level 9 spell. Retail used 300 for VII and 400 for VIII.
+    /// ACE reads a spell's level from its Power, so this is also registered as the level 9 threshold.
+    /// </summary>
+    public uint MinPower { get; set; } = 500;
+
+    /// <summary>
+    /// Appended to the family name taken from the VIII spell, ie. "Incantation of Strength Self" -> "Strength Self IX"
+    /// </summary>
+    public string NameSuffix { get; set; } = " IX";
+
+    /// <summary>
+    /// Spell ids must stay below 65536 (the client spell update packet uses a ushort).
+    /// If you change these, update the trainer NPC's TeachSpell actions to match.
+    /// </summary>
+    public List<NinthSpell> Spells { get; set; } = new()
+    {
+        // Creature: attributes
+        new(SpellId.StrengthSelf7, SpellId.StrengthSelf8, 9001),
+        new(SpellId.EnduranceSelf7, SpellId.EnduranceSelf8, 9002),
+        new(SpellId.CoordinationSelf7, SpellId.CoordinationSelf8, 9003),
+        new(SpellId.QuicknessSelf7, SpellId.QuicknessSelf8, 9004),
+        new(SpellId.FocusSelf7, SpellId.FocusSelf8, 9005),
+        new(SpellId.WillpowerSelf7, SpellId.WillpowerSelf8, 9006),
+        // Creature: skill masteries
+        new(SpellId.WarMagicMasterySelf7, SpellId.WarMagicMasterySelf8, 9007),
+        new(SpellId.LifeMagicMasterySelf7, SpellId.LifeMagicMasterySelf8, 9008),
+        new(SpellId.CreatureEnchantmentMasterySelf7, SpellId.CreatureEnchantmentMasterySelf8, 9009),
+        new(SpellId.ItemEnchantmentMasterySelf7, SpellId.ItemEnchantmentMasterySelf8, 9010),
+        new(SpellId.VoidMagicMasterySelf7, SpellId.VoidMagicMasterySelf8, 9011),
+        new(SpellId.InvulnerabilitySelf7, SpellId.InvulnerabilitySelf8, 9012),
+        new(SpellId.ImpregnabilitySelf7, SpellId.ImpregnabilitySelf8, 9013),
+        new(SpellId.MagicResistanceSelf7, SpellId.MagicResistanceSelf8, 9014),
+        new(SpellId.HeavyWeaponsMasterySelf7, SpellId.HeavyWeaponsMasterySelf8, 9015),
+        new(SpellId.LightWeaponsMasterySelf7, SpellId.LightWeaponsMasterySelf8, 9016),
+        new(SpellId.FinesseWeaponsMasterySelf7, SpellId.FinesseWeaponsMasterySelf8, 9017),
+        new(SpellId.MissileWeaponsMasterySelf7, SpellId.MissileWeaponsMasterySelf8, 9018),
+        new(SpellId.TwoHandedMasterySelf7, SpellId.TwoHandedMasterySelf8, 9019),
+        new(SpellId.HealingMasterySelf7, SpellId.HealingMasterySelf8, 9020),
+        new(SpellId.ManaMasterySelf7, SpellId.ManaMasterySelf8, 9021),
+        new(SpellId.ArcaneEnlightenmentSelf7, SpellId.ArcaneEnlightenmentSelf8, 9022),
+        // Life: armor and protections
+        new(SpellId.ArmorSelf7, SpellId.ArmorSelf8, 9023),
+        new(SpellId.FireProtectionSelf7, SpellId.FireProtectionSelf8, 9024),
+        new(SpellId.ColdProtectionSelf7, SpellId.ColdProtectionSelf8, 9025),
+        new(SpellId.AcidProtectionSelf7, SpellId.AcidProtectionSelf8, 9026),
+        new(SpellId.LightningProtectionSelf7, SpellId.LightningProtectionSelf8, 9027),
+        new(SpellId.BladeProtectionSelf7, SpellId.BladeProtectionSelf8, 9028),
+        new(SpellId.PiercingProtectionSelf7, SpellId.PiercingProtectionSelf8, 9029),
+        new(SpellId.BludgeonProtectionSelf7, SpellId.BludgeonProtectionSelf8, 9030),
+        // Life: vitals
+        new(SpellId.HealSelf7, SpellId.HealSelf8, 9031),
+        new(SpellId.RevitalizeSelf7, SpellId.RevitalizeSelf8, 9032),
+        new(SpellId.ManaBoostSelf7, SpellId.ManaBoostSelf8, 9033),
+        new(SpellId.RegenerationSelf7, SpellId.RegenerationSelf8, 9034),
+        new(SpellId.RejuvenationSelf7, SpellId.RejuvenationSelf8, 9035),
+        new(SpellId.ManaRenewalSelf7, SpellId.ManaRenewalSelf8, 9036),
+        // Item: auras
+        new(SpellId.BloodDrinkerSelf7, SpellId.BloodDrinkerSelf8, 9037),
+        new(SpellId.DefenderSelf7, SpellId.DefenderSelf8, 9038),
+        new(SpellId.HeartSeekerSelf7, SpellId.HeartSeekerSelf8, 9039),
+        new(SpellId.SwiftKillerSelf7, SpellId.SwiftKillerSelf8, 9040),
+        new(SpellId.SpiritDrinkerSelf7, SpellId.SpiritDrinkerSelf8, 9041),
+        new(SpellId.HermeticLinkSelf7, SpellId.HermeticLinkSelf8, 9042),
+        // Item: armor and banes
+        new(SpellId.Impenetrability7, SpellId.Impenetrability8, 9043),
+        new(SpellId.BladeBane7, SpellId.BladeBane8, 9044),
+        new(SpellId.PiercingBane7, SpellId.PiercingBane8, 9045),
+        new(SpellId.BludgeonBane7, SpellId.BludgeonBane8, 9046),
+        new(SpellId.FlameBane7, SpellId.FlameBane8, 9047),
+        new(SpellId.FrostBane7, SpellId.FrostBane8, 9048),
+        new(SpellId.AcidBane7, SpellId.AcidBane8, 9049),
+        new(SpellId.LightningBane7, SpellId.LightningBane8, 9050),
+        // War: bolts
+        new(SpellId.FlameBolt7, SpellId.FlameBolt8, 9051),
+        new(SpellId.FrostBolt7, SpellId.FrostBolt8, 9052),
+        new(SpellId.AcidStream7, SpellId.AcidStream8, 9053),
+        new(SpellId.LightningBolt7, SpellId.LightningBolt8, 9054),
+        new(SpellId.ForceBolt7, SpellId.ForceBolt8, 9055),
+        new(SpellId.WhirlingBlade7, SpellId.WhirlingBlade8, 9056),
+        new(SpellId.ShockWave7, SpellId.ShockWave8, 9057),
+        // War: streaks
+        new(SpellId.FlameStreak7, SpellId.FlameStreak8, 9058),
+        new(SpellId.FrostStreak7, SpellId.FrostStreak8, 9059),
+        new(SpellId.AcidStreak7, SpellId.AcidStreak8, 9060),
+        new(SpellId.LightningStreak7, SpellId.LightningStreak8, 9061),
+        new(SpellId.ForceStreak7, SpellId.ForceStreak8, 9062),
+        new(SpellId.WhirlingBladeStreak7, SpellId.WhirlingBladeStreak8, 9063),
+        new(SpellId.ShockwaveStreak7, SpellId.ShockwaveStreak8, 9064),
+        // War: arcs
+        new(SpellId.FlameArc7, SpellId.FlameArc8, 9065),
+        new(SpellId.FrostArc7, SpellId.FrostArc8, 9066),
+        new(SpellId.AcidArc7, SpellId.AcidArc8, 9067),
+        new(SpellId.LightningArc7, SpellId.LightningArc8, 9068),
+        new(SpellId.ForceArc7, SpellId.ForceArc8, 9069),
+        new(SpellId.BladeArc7, SpellId.BladeArc8, 9070),
+        new(SpellId.ShockArc7, SpellId.ShockArc8, 9071),
+    };
+}
+
+public partial class PatchClass
+{
+    static uint originalMaxSpellLevel = SpellFormula.MaxSpellLevel;
+    static readonly List<(NinthSpell Def, SpellCustomization Spell)> ninthSpells = new();
+
+    static void SetupNinthCircle()
+    {
+        var settings = Settings.NinthCircle;
+        if (settings is null || !settings.Enabled || settings.Spells.Count == 0)
+            return;
+
+        //Teach ACE that level 9 exists. Spell.Level walks MinPower from MaxSpellLevel downward.
+        SpellFormula.MaxSpellLevel = Math.Max(originalMaxSpellLevel, 9u);
+        SpellFormula.MinPower[9] = settings.MinPower;
+
+        ninthSpells.Clear();
+        foreach (var def in settings.Spells)
+        {
+            try
+            {
+                var custom = BuildNinth(def, settings);
+                if (custom is null)
+                    continue;
+
+                ninthSpells.Add((def, custom));
+            }
+            catch (Exception ex)
+            {
+                ModManager.Log($"Failed to build level 9 spell from {def.Template}: {ex.Message}", ModManager.LogLevel.Error);
+            }
+        }
+
+        CustomizeSpells(ninthSpells.Select(x => x.Spell).ToList());
+        ModManager.Log($"Created {ninthSpells.Count} level 9 spells (ids {settings.Spells.Min(x => x.Id)}-{settings.Spells.Max(x => x.Id)})");
+    }
+
+    static void TeardownNinthCircle()
+    {
+        SpellFormula.MaxSpellLevel = originalMaxSpellLevel;
+        SpellFormula.MinPower.Remove(9);
+    }
+
+    static SpellCustomization? BuildNinth(NinthSpell def, NinthCircleSettings settings)
+    {
+        var seven = new Spell(def.Previous);
+        var eight = new Spell(def.Template);
+
+        if (eight._spellBase is null || eight._spell is null)
+        {
+            ModManager.Log($"Level 9: template {def.Template} not found, skipping", ModManager.LogLevel.Warn);
+            return null;
+        }
+        if (seven._spellBase is null || seven._spell is null)
+            ModManager.Log($"Level 9: {def.Previous} not found, {def.Template} values will be copied instead of extrapolated", ModManager.LogLevel.Warn);
+
+        var sb7 = seven._spellBase;
+        var sb8 = eight._spellBase;
+        var db7 = seven._spell;
+        var db8 = eight._spell;
+
+        var name = def.Name ?? FamilyName(sb8.Name) + settings.NameSuffix;
+
+        var c = new SpellCustomization(def.Template, (SpellId)def.Id, Name: name);
+
+        //Casting requirements
+        c.Power = def.Power ?? Math.Max(settings.MinPower, NextU(sb8.Power, sb7?.Power));
+        c.BaseMana = def.BaseMana ?? NextU(sb8.BaseMana, sb7?.BaseMana);
+        if (sb8.Duration > 0)
+            c.Duration = def.Duration ?? Next(sb8.Duration, sb7?.Duration);
+
+        //Effect values
+        c.StatModVal = def.StatModVal ?? NextF(db8.StatModVal, db7?.StatModVal);
+        c.BaseIntensity = def.BaseIntensity ?? NextI(db8.BaseIntensity, db7?.BaseIntensity);
+        c.Variance = def.Variance ?? NextI(db8.Variance, db7?.Variance);
+        c.Boost = def.Boost ?? NextI(db8.Boost, db7?.Boost);
+        c.BoostVariance = def.BoostVariance ?? NextI(db8.BoostVariance, db7?.BoostVariance);
+
+        //Variance shrinks from VII to VIII on war spells; never let it go negative
+        if (c.Variance < 0) c.Variance = 0;
+
+        //Projectiles and vital boosts store their max roll in StatModVal (ie. 142 + 62 = 204). Keep that consistent.
+        if (def.StatModVal is null)
+        {
+            if (db8.BaseIntensity is > 0 && db8.StatModVal == db8.BaseIntensity + db8.Variance)
+                c.StatModVal = c.BaseIntensity + c.Variance;
+            else if (db8.Boost is not null && db8.Boost != 0 && db8.StatModVal == db8.Boost + db8.BoostVariance)
+                c.StatModVal = c.Boost + c.BoostVariance;
+        }
+
+        //Protection-style multipliers (ie. 0.35 -> 0.32) must stay positive
+        if (db8.StatModVal is > 0 and < 1 && c.StatModVal is <= 0.05f)
+            c.StatModVal = 0.05f;
+
+        return c;
+    }
+
+    /// <summary>
+    /// "Incantation of Strength Self" -> "Strength Self", "Aura of Incantation of Blood Drinker Self" -> "Aura of Blood Drinker Self"
+    /// </summary>
+    static string FamilyName(string name)
+    {
+        const string incant = "Incantation of ";
+        if (name.StartsWith(incant))
+            return name[incant.Length..];
+        if (name.StartsWith("Aura of " + incant))
+            return "Aura of " + name[("Aura of " + incant).Length..];
+        return Regex.Replace(name, @"\s+(VIII|Incantation)$", "");
+    }
+
+    static double Next(double eight, double? seven) => seven is null ? eight : eight + (eight - seven.Value);
+    static uint NextU(uint eight, uint? seven) => (uint)Math.Max(0, Math.Round(Next(eight, seven)));
+    static float? NextF(float? eight, float? seven) => eight is null ? null : (float)Math.Round(Next(eight.Value, seven), 4);
+    static int? NextI(int? eight, int? seven) => eight is null ? null : (int)Math.Round(Next(eight.Value, seven));
+
+    //Bolts, streaks, arcs etc. pick their particle intensity from the spell level and return 0 for anything above 8
+    [HarmonyPostfix]
+    [HarmonyPatch(typeof(SpellProjectile), nameof(SpellProjectile.GetProjectileScriptIntensity), new Type[] { typeof(ProjectileSpellType) })]
+    public static void PostGetProjectileScriptIntensity(ProjectileSpellType spellType, ref SpellProjectile __instance, ref float __result)
+    {
+        if (spellType != ProjectileSpellType.Wall && __instance.Spell is not null && __instance.Spell.Level > 8)
+            __result = 1.0f;
+    }
+
+    [CommandHandler("ninthspells", AccessLevel.Developer, CommandHandlerFlag.None, "Lists the generated level 9 spells and their values")]
+    public static void HandleNinthSpells(Session session, params string[] parameters)
+    {
+        var sb = new StringBuilder($"\n{ninthSpells.Count} level 9 spells:");
+        foreach (var (def, c) in ninthSpells)
+        {
+            var spell = new Spell(def.Id);
+            sb.Append($"\n  {def.Id} {c.Name} (L{spell.Level}, power {c.Power}, mana {c.BaseMana}");
+            if (c.Duration is not null) sb.Append($", {c.Duration}s");
+            if (c.StatModVal is not null) sb.Append($", mod {c.StatModVal}");
+            if (c.BaseIntensity is > 0) sb.Append($", dmg {c.BaseIntensity}-{c.BaseIntensity + c.Variance}");
+            if (c.Boost is not null && c.Boost != 0) sb.Append($", boost {c.Boost}-{c.Boost + c.BoostVariance}");
+            sb.Append(')');
+        }
+
+        if (session?.Player is null)
+            ModManager.Log(sb.ToString());
+        else
+            session.Player.SendMessage(sb.ToString());
+    }
+}

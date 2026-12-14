@@ -1,0 +1,10 @@
+{
+  "Name": "CustomSpells",
+  "Author": "",
+  "Description": "Custom spells, set overrides, and level 9 (IX) spells extrapolated from the retail VII/VIII progression.",
+  "Version": "1.1",
+  "Enabled": true,
+  "HotReload": true,
+  "RegisterCommands": true,
+  "ACEVersion": "0.0"
+}
