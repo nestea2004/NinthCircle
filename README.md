@@ -233,7 +233,7 @@ That rule sets base mana and duration, with durations at least `MinDuration` (3 
 * **Armor Self** (9023) and **Impenetrability** (9043): +500 armor
 * **Fire, Cold, Acid, Lightning, Blade, Piercing and Bludgeon Protection** (9024–9030): 85% less damage taken (`StatModVal` 0.15)
 * **Other versions** (9078–9125) get the same values as their self versions.
-* **Vital transfers** (9072–9077 and their Other versions, Health/Mana/Stamina to each other): drain the same share as VIII, lose `EffectScale` times less on the way, and have a cap `EffectScale` times higher
+* **Vital transfers** (9072–9077 and their Other versions, Health/Mana/Stamina to each other): drain the same share as VIII, give back `EffectScale` times as much (an Incantation's 200% becomes 350%), and have a cap `EffectScale` times higher
 
 The fixed values are `StatModVal` entries in the spell list, so you can change them in `Settings.json`.
 
@@ -293,7 +293,7 @@ Using her:
 
 `NinthCircle.Trainer` settings: `Enabled`, `WeenieClassId`, `Name`, `Cost`, `CurrencyWcid`, `CurrencyName`, `Quest`, `Location`. Because the in-memory trainer reads the spell list from settings, she always teaches whatever spells are configured.
 
-**If you do have database access**, `SQL/900900 Archmage of the Ninth Circle.sql` is still included. When a weenie or quest with the same id or name already exists in the database, the mod uses that one and doesn't build its own. You can then spawn her with `/createinst 900900` as usual. Note that the SQL version's spell list is fixed at the first 71 ids, so it doesn't teach the vital transfers or the Other spells (9072–9125). Use `/learnninth` for those.
+**If you do have database access**, `SQL/900900 Archmage of the Ninth Circle.sql` is still included. When a weenie or quest with the same id or name already exists in the database, the mod uses that one and doesn't build its own. You can then spawn her with `/createinst 900900` as usual. Without the SQL import, `/createinst` can't find 900900 because it reads the database directly; use `/ninthtrainer here` instead. Note that the SQL version's spell list is fixed at the first 71 ids, so it doesn't teach the vital transfers or the Other spells (9072–9125). Use `/learnninth` for those.
 
 ### Commands
 

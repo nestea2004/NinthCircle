@@ -315,9 +315,10 @@ public partial class PatchClass
                 c.BoostVariance = (int)Math.Round(boostVariance * k);
         }
 
-        //Vital transfers: the drain proportion stays at VIII, less is lost on the way and the cap is raised
+        //Vital transfers: the drain proportion stays at VIII, the amount given gets the boost and the cap is raised.
+        //LossPercent can be negative (Incantations give back more than they take: -1.0 = 200%), so scale what's given, 1 - loss.
         if (db8.LossPercent is float loss8)
-            c.LossPercent = def.LossPercent ?? (settings.EffectScale is float k2 ? (float)Math.Round(loss8 / k2, 4) : Math.Clamp(NextF(loss8, db7?.LossPercent) ?? loss8, 0f, 1f));
+            c.LossPercent = def.LossPercent ?? (settings.EffectScale is float k2 ? (float)Math.Round(1 - (1 - loss8) * k2, 4) : NextF(loss8, db7?.LossPercent) ?? loss8);
         if (def.Proportion is not null)
             c.Proportion = def.Proportion;
         if (db8.TransferCap is int cap8 && cap8 > 0)
@@ -405,7 +406,7 @@ public partial class PatchClass
             if (c.StatModVal is not null) sb.Append($", mod {c.StatModVal}");
             if (c.BaseIntensity is > 0) sb.Append($", dmg {c.BaseIntensity}-{c.BaseIntensity + c.Variance}");
             if (c.Boost is not null && c.Boost != 0) sb.Append($", boost {c.Boost}-{c.Boost + c.BoostVariance}");
-            if (c.LossPercent is not null) sb.Append($", loss {c.LossPercent:P0}");
+            if (c.LossPercent is not null) sb.Append($", gives {1 - c.LossPercent:P0}");
             if (c.TransferCap is > 0) sb.Append($", cap {c.TransferCap}");
             sb.Append(')');
         }

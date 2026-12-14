@@ -311,7 +311,7 @@ static string NextDescription(string eight, string? seven, uint id, double? show
             return shows.Value.ToString(CultureInfo.InvariantCulture);
         //Same as the mod's EffectScale: the VIII number times the scale (a "65%" bonus scales as a bonus)
         if (scale > 0)
-            next = transfer && b <= 100 ? 100 - (100 - b) / scale : b * scale;
+            next = b * scale;
         var decimals = m.Value.Contains('.') ? m.Value.Length - m.Value.IndexOf('.') - 1 : 0;
         return Math.Round(next, decimals).ToString("F" + decimals, CultureInfo.InvariantCulture);
     });
@@ -321,5 +321,5 @@ static double Next(double eight, double? seven) => seven is null ? eight : eight
 static uint NextU(uint eight, uint? seven) => (uint)Math.Max(0, Math.Round(Next(eight, seven)));
 
 //Shows: the value the server mod uses in place of the VII -> VIII step (its StatModVal override), as shown in the description
-//Transfer: vital transfer spell. The mod divides its loss by EffectScale and multiplies its cap, so "gives 75%" and "maximum of 350" move that way
+//Transfer: vital transfer spell (the mod scales what it gives, so "gives 200%" scales like any other number)
 record Ninth(SpellId Previous, SpellId Template, uint Id, double? Shows = null, bool Transfer = false);
