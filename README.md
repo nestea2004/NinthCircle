@@ -226,11 +226,11 @@ The below updates the `Adepts` `EquipmentSet` to have two tiers (@ 3/4 equipped)
 IX = VIII + (VIII - VII)
 ```
 
-That rule is applied to base mana, duration and every effect value (stat mod, damage, variance, vital boost). So the spells follow whatever progression your server already has, including any VII/VIII edits made above in `CustomSpells`.
+That rule is applied to Power, base mana, duration and every effect value (stat mod, damage, variance, vital boost). So the spells follow whatever progression your server already has, including any VII/VIII edits made above in `CustomSpells`.
 
 A few fixes keep the numbers sane:
 
-* **Power** is set to `MinPower` (default 440; retail is 300 for VII and 400 for VIII) instead of being extrapolated. ACE works out a spell's level from its Power, so the mod also raises `SpellFormula.MaxSpellLevel` to 9 and registers `MinPower` as the level 9 threshold. Keep it above 400. Both are restored when the mod stops.
+* **Power** is at least `MinPower` (default 500; retail is 300 for VII and 400 for VIII). ACE works out a spell's level from its Power, so the mod also raises `SpellFormula.MaxSpellLevel` to 9 and registers 500 as the level 9 threshold. Both are restored when the mod stops.
 * **War spells** keep their max roll in `StatModVal` (142 + 62 = 204 for an Incantation bolt), so that value is recalculated from the new damage instead of extrapolated on its own. Variance never goes below 0.
 * **Protection multipliers** (0.35 → 0.32 → 0.29) never drop below 0.05.
 * **Category, school, components and icon** are copied from VIII. A IX buff replaces the VIII one, the same way VIII replaces VII.
@@ -243,7 +243,7 @@ A few fixes keep the numbers sane:
 | Setting | Default | Notes |
 |---|---|---|
 | `Enabled` | `true` | |
-| `MinPower` | `440` | Power (casting difficulty) of every IX spell, and the level 9 threshold. Must be above 400 |
+| `MinPower` | `500` | Difficulty floor and the level 9 Power threshold |
 | `NameSuffix` | `" IX"` | "Incantation of Strength Self" becomes "Strength Self IX" |
 | `Spells` | 71 entries | `Previous` (VII), `Template` (VIII), `Id` |
 

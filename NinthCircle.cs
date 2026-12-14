@@ -37,11 +37,10 @@ public class NinthCircleSettings
     public bool Enabled { get; set; } = true;
 
     /// <summary>
-    /// Power (casting difficulty) of every level 9 spell. Retail used 300 for VII and 400 for VIII.
-    /// ACE reads a spell's level from its Power, so this is also registered as the level 9 threshold
-    /// and must stay above 400. A spell entry's own Power setting still wins.
+    /// Minimum Power (difficulty) of a level 9 spell. Retail used 300 for VII and 400 for VIII.
+    /// ACE reads a spell's level from its Power, so this is also registered as the level 9 threshold.
     /// </summary>
-    public uint MinPower { get; set; } = 440;
+    public uint MinPower { get; set; } = 500;
 
     /// <summary>
     /// Appended to the family name taken from the VIII spell, ie. "Incantation of Strength Self" -> "Strength Self IX"
@@ -207,8 +206,7 @@ public partial class PatchClass
         var c = new SpellCustomization(def.Template, (SpellId)def.Id, Name: name);
 
         //Casting requirements
-        //Not extrapolated: VIII + (VIII - VII) would put every spell at 500
-        c.Power = def.Power ?? Math.Max(settings.MinPower, sb8.Power + 1);
+        c.Power = def.Power ?? Math.Max(settings.MinPower, NextU(sb8.Power, sb7?.Power));
         c.BaseMana = def.BaseMana ?? NextU(sb8.BaseMana, sb7?.BaseMana);
         if (sb8.Duration > 0)
             c.Duration = def.Duration ?? Next(sb8.Duration, sb7?.Duration);
