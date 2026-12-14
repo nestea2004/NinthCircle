@@ -228,6 +228,14 @@ IX = VIII + (VIII - VII)
 
 That rule is applied to base mana, duration and every effect value (stat mod, damage, variance, vital boost). So the spells follow whatever progression your server already has, including any VII/VIII edits made above in `CustomSpells`.
 
+The defaults override that rule for the big buffs, so IX is a major step up rather than one more VIII-sized step:
+
+* **Attributes and skill masteries** (9001–9022): +80
+* **Armor Self** (9023): +500 armor
+* **Fire, Cold, Acid, Lightning, Blade, Piercing and Bludgeon Protection** (9024–9030): 85% less damage taken (`StatModVal` 0.15)
+
+These are `StatModVal` entries in the spell list, so you can change them in `Settings.json`.
+
 A few fixes keep the numbers sane:
 
 * **Power** is set to `MinPower` (default 440; retail is 300 for VII and 400 for VIII) instead of being extrapolated. ACE works out a spell's level from its Power, so the mod also raises `SpellFormula.MaxSpellLevel` to 9 and registers `MinPower` as the level 9 threshold. Keep it above 400. Both are restored when the mod stops.

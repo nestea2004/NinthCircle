@@ -16,39 +16,39 @@ using DatReaderWriter.Types;
 
 const string NameSuffix = " IX";    //NinthCircleSettings.NameSuffix
 
-//Same list as NinthCircleSettings.Spells. Keep the two in step.
+//Same list as NinthCircleSettings.Spells, including its StatModVal overrides (the last number). Keep the two in step.
 Ninth[] spells =
 [
-        new(SpellId.StrengthSelf7, SpellId.StrengthSelf8, 9001),
-        new(SpellId.EnduranceSelf7, SpellId.EnduranceSelf8, 9002),
-        new(SpellId.CoordinationSelf7, SpellId.CoordinationSelf8, 9003),
-        new(SpellId.QuicknessSelf7, SpellId.QuicknessSelf8, 9004),
-        new(SpellId.FocusSelf7, SpellId.FocusSelf8, 9005),
-        new(SpellId.WillpowerSelf7, SpellId.WillpowerSelf8, 9006),
-        new(SpellId.WarMagicMasterySelf7, SpellId.WarMagicMasterySelf8, 9007),
-        new(SpellId.LifeMagicMasterySelf7, SpellId.LifeMagicMasterySelf8, 9008),
-        new(SpellId.CreatureEnchantmentMasterySelf7, SpellId.CreatureEnchantmentMasterySelf8, 9009),
-        new(SpellId.ItemEnchantmentMasterySelf7, SpellId.ItemEnchantmentMasterySelf8, 9010),
-        new(SpellId.VoidMagicMasterySelf7, SpellId.VoidMagicMasterySelf8, 9011),
-        new(SpellId.InvulnerabilitySelf7, SpellId.InvulnerabilitySelf8, 9012),
-        new(SpellId.ImpregnabilitySelf7, SpellId.ImpregnabilitySelf8, 9013),
-        new(SpellId.MagicResistanceSelf7, SpellId.MagicResistanceSelf8, 9014),
-        new(SpellId.HeavyWeaponsMasterySelf7, SpellId.HeavyWeaponsMasterySelf8, 9015),
-        new(SpellId.LightWeaponsMasterySelf7, SpellId.LightWeaponsMasterySelf8, 9016),
-        new(SpellId.FinesseWeaponsMasterySelf7, SpellId.FinesseWeaponsMasterySelf8, 9017),
-        new(SpellId.MissileWeaponsMasterySelf7, SpellId.MissileWeaponsMasterySelf8, 9018),
-        new(SpellId.TwoHandedMasterySelf7, SpellId.TwoHandedMasterySelf8, 9019),
-        new(SpellId.HealingMasterySelf7, SpellId.HealingMasterySelf8, 9020),
-        new(SpellId.ManaMasterySelf7, SpellId.ManaMasterySelf8, 9021),
-        new(SpellId.ArcaneEnlightenmentSelf7, SpellId.ArcaneEnlightenmentSelf8, 9022),
-        new(SpellId.ArmorSelf7, SpellId.ArmorSelf8, 9023),
-        new(SpellId.FireProtectionSelf7, SpellId.FireProtectionSelf8, 9024),
-        new(SpellId.ColdProtectionSelf7, SpellId.ColdProtectionSelf8, 9025),
-        new(SpellId.AcidProtectionSelf7, SpellId.AcidProtectionSelf8, 9026),
-        new(SpellId.LightningProtectionSelf7, SpellId.LightningProtectionSelf8, 9027),
-        new(SpellId.BladeProtectionSelf7, SpellId.BladeProtectionSelf8, 9028),
-        new(SpellId.PiercingProtectionSelf7, SpellId.PiercingProtectionSelf8, 9029),
-        new(SpellId.BludgeonProtectionSelf7, SpellId.BludgeonProtectionSelf8, 9030),
+        new(SpellId.StrengthSelf7, SpellId.StrengthSelf8, 9001, 80),
+        new(SpellId.EnduranceSelf7, SpellId.EnduranceSelf8, 9002, 80),
+        new(SpellId.CoordinationSelf7, SpellId.CoordinationSelf8, 9003, 80),
+        new(SpellId.QuicknessSelf7, SpellId.QuicknessSelf8, 9004, 80),
+        new(SpellId.FocusSelf7, SpellId.FocusSelf8, 9005, 80),
+        new(SpellId.WillpowerSelf7, SpellId.WillpowerSelf8, 9006, 80),
+        new(SpellId.WarMagicMasterySelf7, SpellId.WarMagicMasterySelf8, 9007, 80),
+        new(SpellId.LifeMagicMasterySelf7, SpellId.LifeMagicMasterySelf8, 9008, 80),
+        new(SpellId.CreatureEnchantmentMasterySelf7, SpellId.CreatureEnchantmentMasterySelf8, 9009, 80),
+        new(SpellId.ItemEnchantmentMasterySelf7, SpellId.ItemEnchantmentMasterySelf8, 9010, 80),
+        new(SpellId.VoidMagicMasterySelf7, SpellId.VoidMagicMasterySelf8, 9011, 80),
+        new(SpellId.InvulnerabilitySelf7, SpellId.InvulnerabilitySelf8, 9012, 80),
+        new(SpellId.ImpregnabilitySelf7, SpellId.ImpregnabilitySelf8, 9013, 80),
+        new(SpellId.MagicResistanceSelf7, SpellId.MagicResistanceSelf8, 9014, 80),
+        new(SpellId.HeavyWeaponsMasterySelf7, SpellId.HeavyWeaponsMasterySelf8, 9015, 80),
+        new(SpellId.LightWeaponsMasterySelf7, SpellId.LightWeaponsMasterySelf8, 9016, 80),
+        new(SpellId.FinesseWeaponsMasterySelf7, SpellId.FinesseWeaponsMasterySelf8, 9017, 80),
+        new(SpellId.MissileWeaponsMasterySelf7, SpellId.MissileWeaponsMasterySelf8, 9018, 80),
+        new(SpellId.TwoHandedMasterySelf7, SpellId.TwoHandedMasterySelf8, 9019, 80),
+        new(SpellId.HealingMasterySelf7, SpellId.HealingMasterySelf8, 9020, 80),
+        new(SpellId.ManaMasterySelf7, SpellId.ManaMasterySelf8, 9021, 80),
+        new(SpellId.ArcaneEnlightenmentSelf7, SpellId.ArcaneEnlightenmentSelf8, 9022, 80),
+        new(SpellId.ArmorSelf7, SpellId.ArmorSelf8, 9023, 500),
+        new(SpellId.FireProtectionSelf7, SpellId.FireProtectionSelf8, 9024, 85),
+        new(SpellId.ColdProtectionSelf7, SpellId.ColdProtectionSelf8, 9025, 85),
+        new(SpellId.AcidProtectionSelf7, SpellId.AcidProtectionSelf8, 9026, 85),
+        new(SpellId.LightningProtectionSelf7, SpellId.LightningProtectionSelf8, 9027, 85),
+        new(SpellId.BladeProtectionSelf7, SpellId.BladeProtectionSelf8, 9028, 85),
+        new(SpellId.PiercingProtectionSelf7, SpellId.PiercingProtectionSelf8, 9029, 85),
+        new(SpellId.BludgeonProtectionSelf7, SpellId.BludgeonProtectionSelf8, 9030, 85),
         new(SpellId.HealSelf7, SpellId.HealSelf8, 9031),
         new(SpellId.RevitalizeSelf7, SpellId.RevitalizeSelf8, 9032),
         new(SpellId.ManaBoostSelf7, SpellId.ManaBoostSelf8, 9033),
@@ -140,7 +140,7 @@ foreach (var s in spells)
     var nine = Copy(eight);
     nine.MetaSpellId = s.Id;
     nine.Name = FamilyName(eight.Name.Value) + NameSuffix;
-    nine.Description = NextDescription(eight.Description.Value, seven?.Description.Value, s.Id);
+    nine.Description = NextDescription(eight.Description.Value, seven?.Description.Value, s.Id, s.Shows);
     nine.BaseMana = NextU(eight.BaseMana, seven?.BaseMana);
     //The client works out a spell's level from Power and has no level 9 filter, so a IX Power (500+)
     //hides the spell from every spellbook filter. Keep the VIII Power on the client so the spells list
@@ -223,7 +223,7 @@ static string FamilyName(string name)
 
 //"...by 45 points" (VII) and "...by 50 points" (VIII) -> "...by 55 points" (IX).
 //Only used when the VII and VIII texts are worded the same apart from their numbers.
-static string NextDescription(string eight, string? seven, uint id)
+static string NextDescription(string eight, string? seven, uint id, double? shows)
 {
     var number = new Regex(@"\d+(?:\.\d+)?");
     if (seven is null)
@@ -237,6 +237,11 @@ static string NextDescription(string eight, string? seven, uint id)
         return eight;
     }
 
+    //An overridden value replaces the one number that changes from VII to VIII
+    var changing = Enumerable.Range(0, n8.Count).Count(k => n8[k].Value != n7[k].Value);
+    if (shows is not null && changing != 1)
+        Console.WriteLine($"  note {id}: can't tell which number to set to {shows}, using the VII -> VIII step");
+
     int i = 0;
     return number.Replace(eight, m =>
     {
@@ -246,6 +251,8 @@ static string NextDescription(string eight, string? seven, uint id)
         var next = b + (b - a);
         if (a == b || next <= 0)
             return m.Value;
+        if (shows is not null && changing == 1)
+            return shows.Value.ToString(CultureInfo.InvariantCulture);
         var decimals = m.Value.Contains('.') ? m.Value.Length - m.Value.IndexOf('.') - 1 : 0;
         return Math.Round(next, decimals).ToString("F" + decimals, CultureInfo.InvariantCulture);
     });
@@ -254,4 +261,5 @@ static string NextDescription(string eight, string? seven, uint id)
 static double Next(double eight, double? seven) => seven is null ? eight : eight + (eight - seven.Value);
 static uint NextU(uint eight, uint? seven) => (uint)Math.Max(0, Math.Round(Next(eight, seven)));
 
-record Ninth(SpellId Previous, SpellId Template, uint Id);
+//Shows: the value the server mod uses in place of the VII -> VIII step (its StatModVal override), as shown in the description
+record Ninth(SpellId Previous, SpellId Template, uint Id, double? Shows = null);
