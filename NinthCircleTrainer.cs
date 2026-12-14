@@ -154,6 +154,8 @@ public partial class PatchClass
             },
             PropertiesFloat = new Dictionary<PropertyFloat, double>
             {
+                //-1 = never rot. Dynamic objects without it decay after 5 minutes
+                [PropertyFloat.TimeToRot] = -1,
                 [PropertyFloat.HeartbeatInterval] = 5,
                 [PropertyFloat.HeartbeatTimestamp] = 0,
                 [PropertyFloat.HealthRate] = 0.16,
@@ -321,6 +323,7 @@ public partial class PatchClass
                 }
 
                 wo.Location = pos;
+                wo.TimeToRot = -1; //also covers a trainer weenie imported from the SQL file
                 spawnedTrainers.Add(wo.Guid);
 
                 if (!wo.EnterWorld())
