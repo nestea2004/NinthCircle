@@ -121,6 +121,11 @@ if (!dryRun)
 using var portal = new PortalDatabase(datPath, dryRun ? DatAccessType.Read : DatAccessType.ReadWrite);
 var table = portal.SpellTable ?? throw new Exception("Could not read the spell table (0x0E00000E)");
 
+//Every spell gets its own DisplayOrder. Copying the VIII value gives two spells the same slot,
+//and the client can drop one of them from the spellbook. Put each IX spell in the first free slot after its VIII spell.
+var ninthIds = spells.Select(x => x.Id).ToHashSet();
+var usedOrders = table.Spells.Where(x => !ninthIds.Contains(x.Key)).Select(x => x.Value.DisplayOrder).ToHashSet();
+
 int added = 0, updated = 0, skipped = 0;
 foreach (var s in spells)
 {
@@ -143,12 +148,16 @@ foreach (var s in spells)
     nine.Power = eight.Power;
     if (eight.Duration > 0)
         nine.Duration = Next(eight.Duration, seven?.Duration);
+    nine.DisplayOrder = eight.DisplayOrder + 1;
+    while (usedOrders.Contains(nine.DisplayOrder))
+        nine.DisplayOrder++;
+    usedOrders.Add(nine.DisplayOrder);
     //Icon, School, Category, Components etc. stay exactly as the VIII spell
 
     if (table.Spells.ContainsKey(s.Id)) updated++; else added++;
     table.Spells[s.Id] = nine;
 
-    Console.WriteLine($"  {s.Id} {nine.Name,-40} icon 0x{nine.Icon:X8} (from {eight.Name}), mana {nine.BaseMana}, power {nine.Power}");
+    Console.WriteLine($"  {s.Id} {nine.Name,-40} icon 0x{nine.Icon:X8} (from {eight.Name}), mana {nine.BaseMana}, power {nine.Power}, order {nine.DisplayOrder}");
     Console.WriteLine($"        {nine.Description}");
 }
 
