@@ -4,10 +4,15 @@ Level 9 (IX) spells and a trainer NPC for [ACEmulator](https://github.com/ACEmul
 
 ## Building
 
-1. Set `ACEPath` in `CustomSpells.csproj` to your ACE server folder (default `C:\ACE\Server`).
-2. Set `TargetFramework` to match your server. The sample targets `net8.0`; current ACE targets `net10.0`.
-3. Build. The output goes to `C:\ACE\Mods\CustomSpells` by default.
-4. Start the server, stand where the trainer should go, and run `/ninthtrainer here`. No SQL import needed.
+The project targets `net10.0`, which matches current ACE. If your server is older and built on .NET 8, change `TargetFramework` back to `net8.0`. Otherwise you'll get `CS1705 ... System.Runtime, Version=10.0.0.0`.
+
+Set your server and Mods paths when you build (defaults are `C:\ACE\Server` and `C:\ACE\Mods`):
+
+```
+dotnet build -c Release -p:ACEPath=/path/to/ACE/Server -p:ModsPath=/path/to/ACE/Mods
+```
+
+The mod lands in `<ModsPath>/CustomSpells`. Start the server, stand where the trainer should go, and run `/ninthtrainer here`. No SQL import is needed.
 
 ## Spell Customization
 
