@@ -376,7 +376,7 @@ VII/VIII values shown are from ACE-World-16PY-Patches. "?" means the value lives
 
 The retail client only shows spells that are in its own `client_portal.dat`. Spells 9001-9071 aren't there, so without this patch they don't appear in the spellbook, on favorites bars or in the buff list, even though the server applies them.
 
-`ClientPatcher` adds them. Each IX spell copies its VIII spell (icon, school, category, components, effects) and gets the same name, mana, power and duration the server mod calculates. Numbers in the description are moved forward the same way.
+`ClientPatcher` adds them. Each IX spell copies its VIII spell (icon, school, category, components, effects) and gets the same name, mana and duration the server mod calculates. Its Power stays at the VIII value on the client, because the client works out the spellbook level from Power and has no IX filter. The server still uses the real IX Power. Numbers in the description are moved forward the same way.
 
 Close the client first, then:
 
@@ -386,4 +386,4 @@ dotnet run -p:ACEPath=/path/to/ACE/Server -- "/path/to/Asheron's Call" --dry-run
 dotnet run -p:ACEPath=/path/to/ACE/Server -- "/path/to/Asheron's Call"
 ```
 
-The first run saves the original as `client_portal.dat.before-ninthcircle`. Running it again updates the existing entries. Every player needs the patched dat. If you change the spell list or `MinPower`/`NameSuffix` in the mod's settings, change them in `ClientPatcher/Program.cs` too.
+The first run saves the original as `client_portal.dat.before-ninthcircle`. Running it again updates the existing entries. Every player needs the patched dat. If you change the spell list or `NameSuffix` in the mod's settings, change them in `ClientPatcher/Program.cs` too.

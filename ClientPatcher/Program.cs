@@ -8,12 +8,12 @@ using DatReaderWriter.Types;
 // NinthCircle client patcher
 // Adds the level 9 spells to a retail client_portal.dat so the client can show them
 // (spellbook, favorites bar, enchantment icons). Each IX spell is a copy of its VIII spell:
-// same icon, school, category, components and effects, with the name, mana, power, duration
+// same icon, school, category, components and effects, with the name, mana, duration
 // and description numbers worked out the same way the server mod does (IX = VIII + (VIII - VII)).
+// Power stays at the VIII value so the client files the spells under the VIII spellbook filter.
 //
 // Usage: dotnet run -- <folder with client_portal.dat> [--dry-run]
 
-const uint MinPower = 500;          //NinthCircleSettings.MinPower
 const string NameSuffix = " IX";    //NinthCircleSettings.NameSuffix
 
 //Same list as NinthCircleSettings.Spells. Keep the two in step.
@@ -137,7 +137,10 @@ foreach (var s in spells)
     nine.Name = FamilyName(eight.Name.Value) + NameSuffix;
     nine.Description = NextDescription(eight.Description.Value, seven?.Description.Value, s.Id);
     nine.BaseMana = NextU(eight.BaseMana, seven?.BaseMana);
-    nine.Power = Math.Max(MinPower, NextU(eight.Power, seven?.Power));
+    //The client works out a spell's level from Power and has no level 9 filter, so a IX Power (500+)
+    //hides the spell from every spellbook filter. Keep the VIII Power on the client so the spells list
+    //under VIII. The server mod still uses the real IX Power for casting.
+    nine.Power = eight.Power;
     if (eight.Duration > 0)
         nine.Duration = Next(eight.Duration, seven?.Duration);
     //Icon, School, Category, Components etc. stay exactly as the VIII spell
