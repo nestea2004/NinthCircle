@@ -1,5 +1,6 @@
 /* Ninth Circle trainer. Teaches all level 9 spells from the CustomSpells mod for 2 MMDs (Trade Note (250,000), wcid 20630).
    Requires the CustomSpells mod to be loaded, or TeachSpell will report "SpellID not found in Spell Table".
+   Optional: the CustomSpells mod builds this NPC in memory if it is not in the database (see README).
    Spawn in game with:  /create 900900   then save the spawn with  /createinst 900900  (or add a landblock_instance row). */
 
 DELETE FROM `quest` WHERE `name` = 'NinthCircleTrained';

@@ -1,4 +1,4 @@
-﻿using ACE.Database;
+using ACE.Database;
 using ACE.DatLoader.FileTypes;
 using CustomSpells;
 using Ganss.Excel;
@@ -10,8 +10,14 @@ public partial class PatchClass(BasicMod mod, string settingsName = "Settings.js
 {
     public override async Task OnWorldOpen() {
         Settings = SettingsContainer.Settings;
-        SetupSpells(); 
+        SetupSpells();
+
+        //Trainer weenie, quest and spawn. Needs the spells above to exist first.
+        SetupTrainer();
     }
+
+    //Re-applied after /clearcache wipes the spell cache
+    static void SetupSpellsAfterCacheClear() => SetupSpells();
 
     private static void SetupSpells()
     {
@@ -29,6 +35,7 @@ public partial class PatchClass(BasicMod mod, string settingsName = "Settings.js
     public override void Stop()
     {
         base.Stop();
+        TeardownTrainer();
         TeardownNinthCircle();
     }
 

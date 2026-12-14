@@ -51,6 +51,11 @@ public class NinthCircleSettings
     /// Spell ids must stay below 65536 (the client spell update packet uses a ushort).
     /// If you change these, update the trainer NPC's TeachSpell actions to match.
     /// </summary>
+    /// <summary>
+    /// Trainer NPC built in memory, so it works without importing the SQL file
+    /// </summary>
+    public TrainerSettings Trainer { get; set; } = new();
+
     public List<NinthSpell> Spells { get; set; } = new()
     {
         // Creature: attributes

@@ -7,7 +7,7 @@ Level 9 (IX) spells and a trainer NPC for [ACEmulator](https://github.com/ACEmul
 1. Set `ACEPath` in `CustomSpells.csproj` to your ACE server folder (default `C:\ACE\Server`).
 2. Set `TargetFramework` to match your server. The sample targets `net8.0`; current ACE targets `net10.0`.
 3. Build. The output goes to `C:\ACE\Mods\CustomSpells` by default.
-4. Optionally, load `SQL/900900 Archmage of the Ninth Circle.sql` into `ace_world` for the trainer NPC.
+4. Start the server, stand where the trainer should go, and run `/ninthtrainer here`. No SQL import needed.
 
 ## Spell Customization
 
@@ -252,18 +252,37 @@ Spell ids must stay below 65536. If you change them, regenerate or edit the trai
 
 ### Trainer NPC
 
-`SQL/900900 Archmage of the Ninth Circle.sql` adds weenie **900900**, the Archmage of the Ninth Circle, and a `NinthCircleTrained` quest (one solve per character). Load it into `ace_world`, then run `/create 900900` in game and `/createinst 900900` to save the spawn.
+The mod builds the trainer, weenie **900900** "Archmage of the Ninth Circle", in memory at startup, along with her `NinthCircleTrained` quest (one solve per character). **No world database access is needed.**
 
-Using the NPC:
+To place her, stand where she should be and run:
+
+```
+/ninthtrainer here
+```
+
+That saves the spot to `Settings.json` under `NinthCircle.Trainer.Location`, and the mod reloads and spawns her there. From then on the mod spawns her at every server start. `/ninthtrainer remove` takes her away, and `/ninthtrainer` on its own shows the current spot.
+
+How it avoids the database:
+
+* **Weenie and quest** go straight into ACE's world cache instead of `ace_world`. They're put back if someone runs `/clearcache`.
+* **The spawn** comes from `Settings.json` instead of a `landblock_instance` row. Her landblock is kept loaded so she isn't removed when no one is around, and that setting is restored when the mod stops.
+* **She's never saved** to the character database, so restarts don't create duplicates.
+
+Using her:
 
 1. **Already trained:** she says there's nothing left to teach.
 2. **Fewer than 2 Trade Notes (250,000) (wcid 20630):** she tells you to come back with them.
 3. **Otherwise:** a Yes/No dialog asks whether to pay.
-4. **On Yes:** she checks the notes again (in case they were dropped while the dialog was open), takes 2, teaches all 71 spells and stamps the quest.
+4. **On Yes:** she checks the notes again (in case they were dropped while the dialog was open), takes 2, teaches every spell in `NinthCircle.Spells` and stamps the quest.
+
+`NinthCircle.Trainer` settings: `Enabled`, `WeenieClassId`, `Name`, `Cost`, `CurrencyWcid`, `CurrencyName`, `Quest`, `Location`. Because the in-memory trainer reads the spell list from settings, she always teaches whatever spells are configured.
+
+**If you do have database access**, `SQL/900900 Archmage of the Ninth Circle.sql` is still included. When a weenie or quest with the same id or name already exists in the database, the mod uses that one and doesn't build its own. You can then spawn her with `/createinst 900900` as usual. Note that the SQL version's spell list is fixed at the 71 default ids.
 
 ### Commands
 
 * `/ninthspells` (Developer) lists every generated spell with its level, power, mana, duration and effect values
+* `/ninthtrainer here | remove` (Developer) places or removes the trainer spawn, saved to `Settings.json`
 * `/castspell 9001` (ACE built-in) tests a spell without learning it
 
 ### Client caveat
