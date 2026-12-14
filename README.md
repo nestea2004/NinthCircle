@@ -287,6 +287,7 @@ Using her:
 ### Commands
 
 * `/ninthspells` (Developer) lists every generated spell with its level, power, mana, duration and effect values
+* `/learnninth [id | all]` (Developer) adds level 9 spells to your spellbook. ACE's `/addspell` ignores ids that aren't in its `SpellId` list, so it does nothing for 9001+
 * `/ninthtrainer here | remove` (Developer) places or removes the trainer spawn, saved to `Settings.json`
 * `/castspell 9001` (ACE built-in) tests a spell without learning it
 

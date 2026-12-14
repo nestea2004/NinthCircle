@@ -264,6 +264,30 @@ public partial class PatchClass
             __result = 1.0f;
     }
 
+    //ACE's /addspell only accepts ids in its SpellId enum, so it silently ignores 9001+
+    [CommandHandler("learnninth", AccessLevel.Developer, CommandHandlerFlag.RequiresWorld, "Adds level 9 spells to your spellbook", "[spell id | all]")]
+    public static void HandleLearnNinth(Session session, params string[] parameters)
+    {
+        var player = session.Player;
+        var ids = Settings.NinthCircle.Spells.Select(x => x.Id).ToList();
+
+        if (parameters.Length > 0 && !parameters[0].Equals("all", StringComparison.OrdinalIgnoreCase))
+        {
+            if (!uint.TryParse(parameters[0], out var id) || !ids.Contains(id))
+            {
+                player.SendMessage($"Not a level 9 spell id: {parameters[0]}. Use /ninthspells to list them.");
+                return;
+            }
+            ids = new() { id };
+        }
+
+        foreach (var id in ids)
+            player.LearnSpellWithNetworking(id, ids.Count == 1);
+
+        if (ids.Count > 1)
+            player.SendMessage($"Learned {ids.Count} level 9 spells.");
+    }
+
     [CommandHandler("ninthspells", AccessLevel.Developer, CommandHandlerFlag.None, "Lists the generated level 9 spells and their values")]
     public static void HandleNinthSpells(Session session, params string[] parameters)
     {
