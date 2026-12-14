@@ -1,0 +1,245 @@
+using System.Globalization;
+using System.Text.RegularExpressions;
+using ACE.Entity.Enum;
+using DatReaderWriter;
+using DatReaderWriter.Options;
+using DatReaderWriter.Types;
+
+// NinthCircle client patcher
+// Adds the level 9 spells to a retail client_portal.dat so the client can show them
+// (spellbook, favorites bar, enchantment icons). Each IX spell is a copy of its VIII spell:
+// same icon, school, category, components and effects, with the name, mana, power, duration
+// and description numbers worked out the same way the server mod does (IX = VIII + (VIII - VII)).
+//
+// Usage: dotnet run -- <folder with client_portal.dat> [--dry-run]
+
+const uint MinPower = 500;          //NinthCircleSettings.MinPower
+const string NameSuffix = " IX";    //NinthCircleSettings.NameSuffix
+
+//Same list as NinthCircleSettings.Spells. Keep the two in step.
+Ninth[] spells =
+[
+        new(SpellId.StrengthSelf7, SpellId.StrengthSelf8, 9001),
+        new(SpellId.EnduranceSelf7, SpellId.EnduranceSelf8, 9002),
+        new(SpellId.CoordinationSelf7, SpellId.CoordinationSelf8, 9003),
+        new(SpellId.QuicknessSelf7, SpellId.QuicknessSelf8, 9004),
+        new(SpellId.FocusSelf7, SpellId.FocusSelf8, 9005),
+        new(SpellId.WillpowerSelf7, SpellId.WillpowerSelf8, 9006),
+        new(SpellId.WarMagicMasterySelf7, SpellId.WarMagicMasterySelf8, 9007),
+        new(SpellId.LifeMagicMasterySelf7, SpellId.LifeMagicMasterySelf8, 9008),
+        new(SpellId.CreatureEnchantmentMasterySelf7, SpellId.CreatureEnchantmentMasterySelf8, 9009),
+        new(SpellId.ItemEnchantmentMasterySelf7, SpellId.ItemEnchantmentMasterySelf8, 9010),
+        new(SpellId.VoidMagicMasterySelf7, SpellId.VoidMagicMasterySelf8, 9011),
+        new(SpellId.InvulnerabilitySelf7, SpellId.InvulnerabilitySelf8, 9012),
+        new(SpellId.ImpregnabilitySelf7, SpellId.ImpregnabilitySelf8, 9013),
+        new(SpellId.MagicResistanceSelf7, SpellId.MagicResistanceSelf8, 9014),
+        new(SpellId.HeavyWeaponsMasterySelf7, SpellId.HeavyWeaponsMasterySelf8, 9015),
+        new(SpellId.LightWeaponsMasterySelf7, SpellId.LightWeaponsMasterySelf8, 9016),
+        new(SpellId.FinesseWeaponsMasterySelf7, SpellId.FinesseWeaponsMasterySelf8, 9017),
+        new(SpellId.MissileWeaponsMasterySelf7, SpellId.MissileWeaponsMasterySelf8, 9018),
+        new(SpellId.TwoHandedMasterySelf7, SpellId.TwoHandedMasterySelf8, 9019),
+        new(SpellId.HealingMasterySelf7, SpellId.HealingMasterySelf8, 9020),
+        new(SpellId.ManaMasterySelf7, SpellId.ManaMasterySelf8, 9021),
+        new(SpellId.ArcaneEnlightenmentSelf7, SpellId.ArcaneEnlightenmentSelf8, 9022),
+        new(SpellId.ArmorSelf7, SpellId.ArmorSelf8, 9023),
+        new(SpellId.FireProtectionSelf7, SpellId.FireProtectionSelf8, 9024),
+        new(SpellId.ColdProtectionSelf7, SpellId.ColdProtectionSelf8, 9025),
+        new(SpellId.AcidProtectionSelf7, SpellId.AcidProtectionSelf8, 9026),
+        new(SpellId.LightningProtectionSelf7, SpellId.LightningProtectionSelf8, 9027),
+        new(SpellId.BladeProtectionSelf7, SpellId.BladeProtectionSelf8, 9028),
+        new(SpellId.PiercingProtectionSelf7, SpellId.PiercingProtectionSelf8, 9029),
+        new(SpellId.BludgeonProtectionSelf7, SpellId.BludgeonProtectionSelf8, 9030),
+        new(SpellId.HealSelf7, SpellId.HealSelf8, 9031),
+        new(SpellId.RevitalizeSelf7, SpellId.RevitalizeSelf8, 9032),
+        new(SpellId.ManaBoostSelf7, SpellId.ManaBoostSelf8, 9033),
+        new(SpellId.RegenerationSelf7, SpellId.RegenerationSelf8, 9034),
+        new(SpellId.RejuvenationSelf7, SpellId.RejuvenationSelf8, 9035),
+        new(SpellId.ManaRenewalSelf7, SpellId.ManaRenewalSelf8, 9036),
+        new(SpellId.BloodDrinkerSelf7, SpellId.BloodDrinkerSelf8, 9037),
+        new(SpellId.DefenderSelf7, SpellId.DefenderSelf8, 9038),
+        new(SpellId.HeartSeekerSelf7, SpellId.HeartSeekerSelf8, 9039),
+        new(SpellId.SwiftKillerSelf7, SpellId.SwiftKillerSelf8, 9040),
+        new(SpellId.SpiritDrinkerSelf7, SpellId.SpiritDrinkerSelf8, 9041),
+        new(SpellId.HermeticLinkSelf7, SpellId.HermeticLinkSelf8, 9042),
+        new(SpellId.Impenetrability7, SpellId.Impenetrability8, 9043),
+        new(SpellId.BladeBane7, SpellId.BladeBane8, 9044),
+        new(SpellId.PiercingBane7, SpellId.PiercingBane8, 9045),
+        new(SpellId.BludgeonBane7, SpellId.BludgeonBane8, 9046),
+        new(SpellId.FlameBane7, SpellId.FlameBane8, 9047),
+        new(SpellId.FrostBane7, SpellId.FrostBane8, 9048),
+        new(SpellId.AcidBane7, SpellId.AcidBane8, 9049),
+        new(SpellId.LightningBane7, SpellId.LightningBane8, 9050),
+        new(SpellId.FlameBolt7, SpellId.FlameBolt8, 9051),
+        new(SpellId.FrostBolt7, SpellId.FrostBolt8, 9052),
+        new(SpellId.AcidStream7, SpellId.AcidStream8, 9053),
+        new(SpellId.LightningBolt7, SpellId.LightningBolt8, 9054),
+        new(SpellId.ForceBolt7, SpellId.ForceBolt8, 9055),
+        new(SpellId.WhirlingBlade7, SpellId.WhirlingBlade8, 9056),
+        new(SpellId.ShockWave7, SpellId.ShockWave8, 9057),
+        new(SpellId.FlameStreak7, SpellId.FlameStreak8, 9058),
+        new(SpellId.FrostStreak7, SpellId.FrostStreak8, 9059),
+        new(SpellId.AcidStreak7, SpellId.AcidStreak8, 9060),
+        new(SpellId.LightningStreak7, SpellId.LightningStreak8, 9061),
+        new(SpellId.ForceStreak7, SpellId.ForceStreak8, 9062),
+        new(SpellId.WhirlingBladeStreak7, SpellId.WhirlingBladeStreak8, 9063),
+        new(SpellId.ShockwaveStreak7, SpellId.ShockwaveStreak8, 9064),
+        new(SpellId.FlameArc7, SpellId.FlameArc8, 9065),
+        new(SpellId.FrostArc7, SpellId.FrostArc8, 9066),
+        new(SpellId.AcidArc7, SpellId.AcidArc8, 9067),
+        new(SpellId.LightningArc7, SpellId.LightningArc8, 9068),
+        new(SpellId.ForceArc7, SpellId.ForceArc8, 9069),
+        new(SpellId.BladeArc7, SpellId.BladeArc8, 9070),
+        new(SpellId.ShockArc7, SpellId.ShockArc8, 9071),
+];
+
+if (args.Length < 1)
+{
+    Console.WriteLine("Usage: dotnet run -- <folder with client_portal.dat> [--dry-run]");
+    return 1;
+}
+
+var dryRun = args.Contains("--dry-run");
+var datPath = Directory.Exists(args[0]) ? Path.Combine(args[0], "client_portal.dat") : args[0];
+if (!File.Exists(datPath))
+{
+    Console.WriteLine($"Not found: {datPath}");
+    return 1;
+}
+
+if (!dryRun)
+{
+    var backup = datPath + ".before-ninthcircle";
+    if (!File.Exists(backup))
+    {
+        File.Copy(datPath, backup);
+        Console.WriteLine($"Backed up the original to {backup}");
+    }
+    else
+        Console.WriteLine($"Backup already exists, keeping it: {backup}");
+}
+
+using var portal = new PortalDatabase(datPath, dryRun ? DatAccessType.Read : DatAccessType.ReadWrite);
+var table = portal.SpellTable ?? throw new Exception("Could not read the spell table (0x0E00000E)");
+
+int added = 0, updated = 0, skipped = 0;
+foreach (var s in spells)
+{
+    if (!table.Spells.TryGetValue((uint)s.Template, out var eight))
+    {
+        Console.WriteLine($"  skip {s.Id}: {s.Template} ({(uint)s.Template}) is not in this dat");
+        skipped++;
+        continue;
+    }
+    SpellBase? seven = table.Spells.GetValueOrDefault((uint)s.Previous);
+
+    var nine = Copy(eight);
+    nine.MetaSpellId = s.Id;
+    nine.Name = FamilyName(eight.Name.Value) + NameSuffix;
+    nine.Description = NextDescription(eight.Description.Value, seven?.Description.Value, s.Id);
+    nine.BaseMana = NextU(eight.BaseMana, seven?.BaseMana);
+    nine.Power = Math.Max(MinPower, NextU(eight.Power, seven?.Power));
+    if (eight.Duration > 0)
+        nine.Duration = Next(eight.Duration, seven?.Duration);
+    //Icon, School, Category, Components etc. stay exactly as the VIII spell
+
+    if (table.Spells.ContainsKey(s.Id)) updated++; else added++;
+    table.Spells[s.Id] = nine;
+
+    Console.WriteLine($"  {s.Id} {nine.Name,-40} icon 0x{nine.Icon:X8} (from {eight.Name}), mana {nine.BaseMana}, power {nine.Power}");
+    Console.WriteLine($"        {nine.Description}");
+}
+
+Console.WriteLine($"{added} added, {updated} updated, {skipped} skipped");
+
+if (dryRun)
+{
+    Console.WriteLine("Dry run, nothing written.");
+    return 0;
+}
+
+var result = portal.TryWriteFile(table);
+if (!result.Success)
+{
+    Console.WriteLine($"Write failed: {result.Error}. The backup is untouched.");
+    return 1;
+}
+Console.WriteLine($"Wrote {datPath}");
+return 0;
+
+static SpellBase Copy(SpellBase b) => new()
+{
+    Name = b.Name.Value,
+    Description = b.Description.Value,
+    Components = b.Components.ToList(),
+    School = b.School,
+    Icon = b.Icon,
+    Category = b.Category,
+    Bitfield = b.Bitfield,
+    BaseMana = b.BaseMana,
+    BaseRangeConstant = b.BaseRangeConstant,
+    BaseRangeMod = b.BaseRangeMod,
+    Power = b.Power,
+    SpellEconomyMod = b.SpellEconomyMod,
+    FormulaVersion = b.FormulaVersion,
+    ComponentLoss = b.ComponentLoss,
+    MetaSpellType = b.MetaSpellType,
+    MetaSpellId = b.MetaSpellId,
+    Duration = b.Duration,
+    DegradeModifier = b.DegradeModifier,
+    DegradeLimit = b.DegradeLimit,
+    PortalLifetime = b.PortalLifetime,
+    CasterEffect = b.CasterEffect,
+    TargetEffect = b.TargetEffect,
+    FizzleEffect = b.FizzleEffect,
+    RecoveryInterval = b.RecoveryInterval,
+    RecoveryAmount = b.RecoveryAmount,
+    DisplayOrder = b.DisplayOrder,
+    NonComponentTargetType = b.NonComponentTargetType,
+    ManaMod = b.ManaMod,
+};
+
+//Same as NinthCircle.FamilyName on the server, so client and server names match
+static string FamilyName(string name)
+{
+    const string incant = "Incantation of ";
+    if (name.StartsWith(incant))
+        return name[incant.Length..];
+    if (name.StartsWith("Aura of " + incant))
+        return "Aura of " + name[("Aura of " + incant).Length..];
+    return Regex.Replace(name, @"\s+(VIII|Incantation)$", "");
+}
+
+//"...by 45 points" (VII) and "...by 50 points" (VIII) -> "...by 55 points" (IX).
+//Only used when the VII and VIII texts are worded the same apart from their numbers.
+static string NextDescription(string eight, string? seven, uint id)
+{
+    var number = new Regex(@"\d+(?:\.\d+)?");
+    if (seven is null)
+        return eight;
+
+    var n8 = number.Matches(eight);
+    var n7 = number.Matches(seven);
+    if (n8.Count != n7.Count || number.Replace(eight, "#") != number.Replace(seven, "#"))
+    {
+        Console.WriteLine($"  note {id}: VII and VIII descriptions are worded differently, keeping the VIII text");
+        return eight;
+    }
+
+    int i = 0;
+    return number.Replace(eight, m =>
+    {
+        var a = double.Parse(n7[i].Value, CultureInfo.InvariantCulture);
+        var b = double.Parse(m.Value, CultureInfo.InvariantCulture);
+        i++;
+        var next = b + (b - a);
+        if (a == b || next <= 0)
+            return m.Value;
+        var decimals = m.Value.Contains('.') ? m.Value.Length - m.Value.IndexOf('.') - 1 : 0;
+        return Math.Round(next, decimals).ToString("F" + decimals, CultureInfo.InvariantCulture);
+    });
+}
+
+static double Next(double eight, double? seven) => seven is null ? eight : eight + (eight - seven.Value);
+static uint NextU(uint eight, uint? seven) => (uint)Math.Max(0, Math.Round(Next(eight, seven)));
+
+record Ninth(SpellId Previous, SpellId Template, uint Id);

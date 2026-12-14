@@ -39,6 +39,9 @@
 		<Compile Remove=".template.config\**" />
 		<EmbeddedResource Remove=".template.config\**" />
 		<None Remove=".template.config\**" />
+		<!--Separate console app for patching the client dat, not part of the mod-->
+		<Compile Remove="ClientPatcher\**" />
+		<None Remove="ClientPatcher\**" />
 	</ItemGroup>
 
 	<PropertyGroup>

@@ -1,0 +1,20 @@
+<Project Sdk="Microsoft.NET.Sdk">
+	<PropertyGroup>
+		<OutputType>Exe</OutputType>
+		<TargetFramework>net10.0</TargetFramework>
+		<ImplicitUsings>enable</ImplicitUsings>
+		<Nullable>enable</Nullable>
+		<!--Same server folder as the mod, only used for the SpellId names in ACE.Entity.dll-->
+		<ACEPath Condition="'$(ACEPath)' == ''">C:\ACE\Server</ACEPath>
+	</PropertyGroup>
+
+	<ItemGroup>
+		<PackageReference Include="Chorizite.DatReaderWriter" Version="*" />
+	</ItemGroup>
+
+	<ItemGroup>
+		<Reference Include="ACE.Entity">
+			<HintPath>$(ACEPath)\ACE.Entity.dll</HintPath>
+		</Reference>
+	</ItemGroup>
+</Project>

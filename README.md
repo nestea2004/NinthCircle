@@ -371,3 +371,19 @@ The retail client draws the spellbook from its own `client_portal.dat`, which ha
 | 9071 | Shock Arc IX | 115–189 | 142–204 | 169–219 |
 
 VII/VIII values shown are from ACE-World-16PY-Patches. "?" means the value lives in the base world database release rather than the patch set; the mod reads it from your database at startup.
+
+## Client patch (retail client)
+
+The retail client only shows spells that are in its own `client_portal.dat`. Spells 9001-9071 aren't there, so without this patch they don't appear in the spellbook, on favorites bars or in the buff list, even though the server applies them.
+
+`ClientPatcher` adds them. Each IX spell copies its VIII spell (icon, school, category, components, effects) and gets the same name, mana, power and duration the server mod calculates. Numbers in the description are moved forward the same way.
+
+Close the client first, then:
+
+```
+cd ClientPatcher
+dotnet run -p:ACEPath=/path/to/ACE/Server -- "/path/to/Asheron's Call" --dry-run
+dotnet run -p:ACEPath=/path/to/ACE/Server -- "/path/to/Asheron's Call"
+```
+
+The first run saves the original as `client_portal.dat.before-ninthcircle`. Running it again updates the existing entries. Every player needs the patched dat. If you change the spell list or `MinPower`/`NameSuffix` in the mod's settings, change them in `ClientPatcher/Program.cs` too.
