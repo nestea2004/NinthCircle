@@ -139,6 +139,6 @@
 	</Target>
 	<!--Zip if in Release mod-->
 	<Target Name="ZipOutputPath" AfterTargets="PostBuildEvent" Condition="$(ConfigurationName) == Release">
-		<ZipDirectory SourceDirectory="$(OutputPath)" DestinationFile="$(OutputPath)..\$(ProjectName).zip" Overwrite="true" />
+		<ZipDirectory SourceDirectory="$(OutputPath)" DestinationFile="$([MSBuild]::NormalizePath('$(OutputPath)', '..', '$(ProjectName).zip'))" Overwrite="true" />
 	</Target>
 </Project>
