@@ -71,7 +71,8 @@ public partial class PatchClass
         {
             foreach (var id in FellowshipSpells(level))
             {
-                if (DatManager.PortalDat.SpellTable.Spells[id] is not { MetaSpellType: SpellType.FellowEnchantment } oldBase || DatabaseManager.World.GetCachedSpell(id) is not { } oldDb)
+                //Heals and the cleanse are no buffs. Inferno Ward (level 5 fire) is a plain Enchantment in the game's files, unlike all the others
+                if (DatManager.PortalDat.SpellTable.Spells[id] is not { MetaSpellType: SpellType.FellowEnchantment or SpellType.Enchantment } oldBase || DatabaseManager.World.GetCachedSpell(id) is not { } oldDb)
                     continue;
                 fellowshipBuffs.Add(id);
                 if (BonusOf(level) is not { } bonus)
