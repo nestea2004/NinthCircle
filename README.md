@@ -1,6 +1,6 @@
 # NinthCircle
 
-Level 9 (IX) spells and a trainer NPC for [ACEmulator](https://github.com/ACEmulator/ACE), built on the CustomSpells sample from [aquafir/ACE.BaseMod](https://github.com/aquafir/ACE.BaseMod).
+Level 9 (IX) spells, Fellowship spells that add to normal buffs, and the trainers who teach them, for [ACEmulator](https://github.com/ACEmulator/ACE), built on the CustomSpells sample from [aquafir/ACE.BaseMod](https://github.com/aquafir/ACE.BaseMod).
 
 ## Building
 
@@ -304,55 +304,55 @@ Using her:
 
 ### Client caveat
 
-The retail client draws the spellbook from its own `client_portal.dat`, which has no spell ids 9001–9161. The server side works fully: learning, casting with `/castspell`, stacking and damage. But a stock client may show these spells as blank or unknown, or not list them at all, until its spell table has matching entries. A custom client (or a patched dat) that knows these ids is needed for them to appear and be castable from the spellbar.
+The retail client draws the spellbook from its own `client_portal.dat`, which has no spell ids 9001–9161. The server side works fully: learning, casting with `/castspell`, stacking and damage. But a stock client may show these spells as blank or unknown, or not list them at all, until its spell table has matching entries. They appear, and can be cast from the spellbar, with the [client patch](#client-patch-retail-client) below, or in [Virindi](https://github.com/nestea2004/Virindi) on the Tethana server, which adds them without a patch.
 
 ### Spell list
 
 | Id | Name | VII | VIII | IX |
 |---|---|---|---|---|
-| 9001 | Strength Self IX | ? | 45 | see `/ninthspells` |
-| 9002 | Endurance Self IX | ? | 45 | see `/ninthspells` |
-| 9003 | Coordination Self IX | ? | 45 | see `/ninthspells` |
-| 9004 | Quickness Self IX | ? | 45 | see `/ninthspells` |
-| 9005 | Focus Self IX | ? | 45 | see `/ninthspells` |
-| 9006 | Willpower Self IX | ? | 45 | see `/ninthspells` |
-| 9007 | War Magic Mastery Self IX | ? | 45 | see `/ninthspells` |
-| 9008 | Life Magic Mastery Self IX | ? | 45 | see `/ninthspells` |
-| 9009 | Creature Enchantment Mastery Self IX | ? | 45 | see `/ninthspells` |
-| 9010 | Item Enchantment Mastery Self IX | ? | 45 | see `/ninthspells` |
-| 9011 | Void Magic Mastery Self IX | 40 | 45 | 50 |
-| 9012 | Invulnerability Self IX | ? | 45 | see `/ninthspells` |
-| 9013 | Impregnability Self IX | ? | 45 | see `/ninthspells` |
-| 9014 | Magic Resistance Self IX | ? | 45 | see `/ninthspells` |
-| 9015 | Heavy Weapon Mastery Self IX | 40 | 45 | 50 |
-| 9016 | Light Weapon Mastery Self IX | 40 | 45 | 50 |
-| 9017 | Finesse Weapon Mastery Self IX | 40 | 45 | 50 |
-| 9018 | Missile Weapon Mastery Self IX | 40 | 45 | 50 |
-| 9019 | Two Handed Combat Mastery Self IX | 40 | 45 | 50 |
-| 9020 | Healing Mastery Self IX | ? | 45 | see `/ninthspells` |
-| 9021 | Mana Conversion Mastery Self IX | ? | 45 | see `/ninthspells` |
-| 9022 | Arcane Enlightenment Self IX | ? | 45 | see `/ninthspells` |
-| 9023 | Armor Self IX | ? | 250 | see `/ninthspells` |
-| 9024 | Fire Protection Self IX | ? | 0.32 | see `/ninthspells` |
-| 9025 | Cold Protection Self IX | ? | 0.32 | see `/ninthspells` |
-| 9026 | Acid Protection Self IX | ? | 0.32 | see `/ninthspells` |
-| 9027 | Lightning Protection Self IX | ? | 0.32 | see `/ninthspells` |
-| 9028 | Blade Protection Self IX | ? | 0.32 | see `/ninthspells` |
-| 9029 | Piercing Protection Self IX | ? | 0.32 | see `/ninthspells` |
-| 9030 | Bludgeoning Protection Self IX | ? | 0.32 | see `/ninthspells` |
-| 9031 | Heal Self IX | ? | 90–180 | see `/ninthspells` |
-| 9032 | Revitalize Self IX | ? | 125–250 | see `/ninthspells` |
-| 9033 | Mana Boost Self IX | ? | 51–100 | see `/ninthspells` |
+| 9001 | Strength Self IX | ? | 45 | +80 |
+| 9002 | Endurance Self IX | ? | 45 | +80 |
+| 9003 | Coordination Self IX | ? | 45 | +80 |
+| 9004 | Quickness Self IX | ? | 45 | +80 |
+| 9005 | Focus Self IX | ? | 45 | +80 |
+| 9006 | Willpower Self IX | ? | 45 | +80 |
+| 9007 | War Magic Mastery Self IX | ? | 45 | +80 |
+| 9008 | Life Magic Mastery Self IX | ? | 45 | +80 |
+| 9009 | Creature Enchantment Mastery Self IX | ? | 45 | +80 |
+| 9010 | Item Enchantment Mastery Self IX | ? | 45 | +80 |
+| 9011 | Void Magic Mastery Self IX | 40 | 45 | +80 |
+| 9012 | Invulnerability Self IX | ? | 45 | +80 |
+| 9013 | Impregnability Self IX | ? | 45 | +80 |
+| 9014 | Magic Resistance Self IX | ? | 45 | +80 |
+| 9015 | Heavy Weapon Mastery Self IX | 40 | 45 | +80 |
+| 9016 | Light Weapon Mastery Self IX | 40 | 45 | +80 |
+| 9017 | Finesse Weapon Mastery Self IX | 40 | 45 | +80 |
+| 9018 | Missile Weapon Mastery Self IX | 40 | 45 | +80 |
+| 9019 | Two Handed Combat Mastery Self IX | 40 | 45 | +80 |
+| 9020 | Healing Mastery Self IX | ? | 45 | +80 |
+| 9021 | Mana Conversion Mastery Self IX | ? | 45 | +80 |
+| 9022 | Arcane Enlightenment Self IX | ? | 45 | +80 |
+| 9023 | Armor Self IX | ? | 250 | +500 |
+| 9024 | Fire Protection Self IX | ? | 0.32 | 0.15 |
+| 9025 | Cold Protection Self IX | ? | 0.32 | 0.15 |
+| 9026 | Acid Protection Self IX | ? | 0.32 | 0.15 |
+| 9027 | Lightning Protection Self IX | ? | 0.32 | 0.15 |
+| 9028 | Blade Protection Self IX | ? | 0.32 | 0.15 |
+| 9029 | Piercing Protection Self IX | ? | 0.32 | 0.15 |
+| 9030 | Bludgeoning Protection Self IX | ? | 0.32 | 0.15 |
+| 9031 | Heal Self IX | ? | 90–180 | 158–316 |
+| 9032 | Revitalize Self IX | ? | 125–250 | 219–438 |
+| 9033 | Mana Boost Self IX | ? | 51–100 | 89–175 |
 | 9034 | Regeneration Self IX | ? | 2.45 | see `/ninthspells` |
 | 9035 | Rejuvenation Self IX | ? | 2.45 | see `/ninthspells` |
 | 9036 | Mana Renewal Self IX | ? | 2.45 | see `/ninthspells` |
-| 9037 | Aura of Blood Drinker Self IX | 22 | 24 | 26 |
-| 9038 | Aura of Defender Self IX | 0.17 | 0.2 | 0.23 |
-| 9039 | Aura of Heart Seeker Self IX | 0.17 | 0.2 | 0.23 |
-| 9040 | Aura of Swift Killer Self IX | -70 | -80 | -90 |
-| 9041 | Aura of Spirit Drinker Self IX | 0.07 | 0.08 | 0.09 |
-| 9042 | Aura of Hermetic Link Self IX | 1.7 | 1.8 | 1.9 |
-| 9043 | Impenetrability IX | ? | 240 | see `/ninthspells` |
+| 9037 | Aura of Blood Drinker Self IX | 22 | 24 | 42 |
+| 9038 | Aura of Defender Self IX | 0.17 | 0.2 | 0.35 |
+| 9039 | Aura of Heart Seeker Self IX | 0.17 | 0.2 | 0.35 |
+| 9040 | Aura of Swift Killer Self IX | -70 | -80 | -140 |
+| 9041 | Aura of Spirit Drinker Self IX | 0.07 | 0.08 | 0.14 |
+| 9042 | Aura of Hermetic Link Self IX | 1.7 | 1.8 | see `/ninthspells` |
+| 9043 | Impenetrability IX | ? | 240 | +500 |
 | 9044 | Blade Bane IX | ? | 2 | see `/ninthspells` |
 | 9045 | Piercing Bane IX | ? | 2 | see `/ninthspells` |
 | 9046 | Bludgeon Bane IX | ? | 2 | see `/ninthspells` |
@@ -360,27 +360,29 @@ The retail client draws the spellbook from its own `client_portal.dat`, which ha
 | 9048 | Frost Bane IX | ? | 2 | see `/ninthspells` |
 | 9049 | Acid Bane IX | ? | 2 | see `/ninthspells` |
 | 9050 | Lightning Bane IX | ? | 2 | see `/ninthspells` |
-| 9051 | Flame Bolt IX | 115–189 | 142–204 | 169–219 |
-| 9052 | Frost Bolt IX | 115–189 | 142–204 | 169–219 |
-| 9053 | Acid Stream IX | 115–189 | 142–204 | 169–219 |
-| 9054 | Lightning Bolt IX | 115–189 | 142–204 | 169–219 |
-| 9055 | Force Bolt IX | 115–189 | 142–204 | 169–219 |
-| 9056 | Whirling Blade IX | 115–189 | 142–204 | 169–219 |
-| 9057 | Shock Wave IX | 115–189 | 142–204 | 169–219 |
-| 9058 | Flame Streak IX | 42–84 | 47–94 | 52–104 |
-| 9059 | Frost Streak IX | 42–84 | 47–94 | 52–104 |
-| 9060 | Acid Streak IX | 42–84 | 47–94 | 52–104 |
-| 9061 | Lightning Streak IX | 42–84 | 47–94 | 52–104 |
-| 9062 | Force Streak IX | 42–84 | 47–94 | 52–104 |
-| 9063 | Whirling Blade Streak IX | 42–84 | 47–94 | 52–104 |
-| 9064 | Shock Wave Streak IX | 42–84 | 47–94 | 52–104 |
-| 9065 | Flame Arc IX | 115–189 | 142–204 | 169–219 |
-| 9066 | Frost Arc IX | 115–189 | 142–204 | 169–219 |
-| 9067 | Acid Arc IX | 115–189 | 142–204 | 169–219 |
-| 9068 | Lightning Arc IX | 115–189 | 142–204 | 169–219 |
-| 9069 | Force Arc IX | 115–189 | 142–204 | 169–219 |
-| 9070 | Blade Arc IX | 115–189 | 142–204 | 169–219 |
-| 9071 | Shock Arc IX | 115–189 | 142–204 | 169–219 |
+| 9051 | Flame Bolt IX | 115–189 | 142–204 | 248–356 |
+| 9052 | Frost Bolt IX | 115–189 | 142–204 | 248–356 |
+| 9053 | Acid Stream IX | 115–189 | 142–204 | 248–356 |
+| 9054 | Lightning Bolt IX | 115–189 | 142–204 | 248–356 |
+| 9055 | Force Bolt IX | 115–189 | 142–204 | 248–356 |
+| 9056 | Whirling Blade IX | 115–189 | 142–204 | 248–356 |
+| 9057 | Shock Wave IX | 115–189 | 142–204 | 248–356 |
+| 9058 | Flame Streak IX | 42–84 | 47–94 | 82–164 |
+| 9059 | Frost Streak IX | 42–84 | 47–94 | 82–164 |
+| 9060 | Acid Streak IX | 42–84 | 47–94 | 82–164 |
+| 9061 | Lightning Streak IX | 42–84 | 47–94 | 82–164 |
+| 9062 | Force Streak IX | 42–84 | 47–94 | 82–164 |
+| 9063 | Whirling Blade Streak IX | 42–84 | 47–94 | 82–164 |
+| 9064 | Shock Wave Streak IX | 42–84 | 47–94 | 82–164 |
+| 9065 | Flame Arc IX | 115–189 | 142–204 | 248–356 |
+| 9066 | Frost Arc IX | 115–189 | 142–204 | 248–356 |
+| 9067 | Acid Arc IX | 115–189 | 142–204 | 248–356 |
+| 9068 | Lightning Arc IX | 115–189 | 142–204 | 248–356 |
+| 9069 | Force Arc IX | 115–189 | 142–204 | 248–356 |
+| 9070 | Blade Arc IX | 115–189 | 142–204 | 248–356 |
+| 9071 | Shock Arc IX | 115–189 | 142–204 | 248–356 |
+
+IX values are with the default settings. 9072–9077 are the vital transfers and 9078–9125 the Other versions, both described above.
 
 VII/VIII values shown are from ACE-World-16PY-Patches. "?" means the value lives in the base world database release rather than the patch set; the mod reads it from your database at startup.
 
