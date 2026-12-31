@@ -24,6 +24,11 @@ public class Settings
     /// Trainer who sells the Fellowship spells of levels 4 to 9
     /// </summary>
     public FellowshipTrainerSettings FellowshipTrainer { get; set; } = new();
+
+    /// <summary>
+    /// What Fellowship buffs add on top of normal buffs
+    /// </summary>
+    public FellowshipBonusSettings FellowshipBonus { get; set; } = new();
 }
 
 public record struct SetTier(uint NumEquipped, List<SpellId> Spells);

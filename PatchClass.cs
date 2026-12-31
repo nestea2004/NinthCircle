@@ -22,6 +22,9 @@ public partial class PatchClass(BasicMod mod, string settingsName = "Settings.js
 
     private static void SetupSpells()
     {
+        TeardownFellowshipBonus();
+        FixFellowshipSkills();
+
         if (Settings.AutoloadSpreadsheet)
             LoadSpellSpreadsheet();
 
@@ -31,6 +34,9 @@ public partial class PatchClass(BasicMod mod, string settingsName = "Settings.js
 
         //Level 9 spells are built last so they extrapolate from any VII/VIII customizations above
         SetupNinthCircle();
+
+        //After level 9, which takes its values from level 8
+        SetupFellowshipBonus();
     }
 
     public override void Stop()
@@ -38,6 +44,7 @@ public partial class PatchClass(BasicMod mod, string settingsName = "Settings.js
         base.Stop();
         TeardownFellowshipTrainer();
         TeardownTrainer();
+        TeardownFellowshipBonus();
         TeardownNinthCircle();
     }
 

@@ -223,7 +223,9 @@ public partial class PatchClass
             return;
 
         var pyreals = Pyreals(player);
-        var text = new StringBuilder("I teach spells that reach your whole fellowship:");
+        var text = new StringBuilder("I teach spells that reach your whole fellowship.");
+        if (Settings.FellowshipBonus is { Enabled: true })
+            text.Append(" Their buffs add to the normal ones, but not to each other.");
         var offers = new Queue<FellowshipSet>();
 
         foreach (var set in t.Levels.OrderBy(x => x.Level))
@@ -258,7 +260,8 @@ public partial class PatchClass
 
         var missing = UnknownFellowshipSpells(player, set.Level);
         var price = FellowshipPrice(set, missing.Count, FellowshipSpells(set.Level).Count);
-        var question = $"Learn {missing.Count} level {set.Level} Fellowship spells for {price:N0} pyreals?" + (offers.Count > 0 ? $"\n\nNo shows level {offers.Peek().Level}." : "");
+        var adds = BonusText(set.Level);
+        var question = $"Learn {missing.Count} level {set.Level} Fellowship spells for {price:N0} pyreals?" + (adds == "" ? "" : $"\n\nOn top of normal buffs: {adds}.") + (offers.Count > 0 ? $"\n\nNo shows level {offers.Peek().Level}." : "");
 
         if (!player.ConfirmationManager.EnqueueSend(new FellowshipConfirmation(player.Guid, () => BuyFellowshipSpells(player, set, price), () => AskFellowshipLevel(player, offers)), question))
             player.SendMessage("Answer the question you have open first.");

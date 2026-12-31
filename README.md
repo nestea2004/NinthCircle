@@ -389,8 +389,25 @@ VII/VIII values shown are from ACE-World-16PY-Patches. "?" means the value lives
 These reach every member of the caster's fellowship (or only the caster, outside one), at any distance. Each member adds 10 to the mana cost.
 
 * **Levels 4 to 8** are the game's own 24 families: 6 attributes, 7 protections, 3 regenerations and 8 magic and defense skills. Every client has them, so they work without the client patch.
-* **9126–9149** are level 9 versions of those 24, with the same strength as the other level 9 buffs.
+* **9126–9149** are level 9 versions of those 24.
 * **9150–9161** are new, made from self spells: Heal, Revitalize, Mana Boost, Armor, the five weapon masteries, Void Magic Mastery, Summoning Mastery, and Cleansing, which removes every negative enchantment up to power 450.
+
+**Their buffs add to normal buffs** instead of replacing them. Of the buffs that share a category only the strongest counts, so `FellowshipBonus.cs` gives Fellowship buffs categories of their own (1000 + the normal one). Two casters or two levels don't add to each other: the highest level counts. The client takes the category from the server's message, so this works on every client.
+
+| Level | Attributes and skills | Less damage taken | Armor | Faster recovery |
+|---|---|---|---|---|
+| 4 | +10 | 5% | | 10% |
+| 5 | +15 | 7% | | 15% |
+| 6 | +20 | 10% | | 20% |
+| 7 | +25 | 12% | | 25% |
+| 8 | +30 | 15% | | 30% |
+| 9 | +40 | 20% | +200 | 40% |
+
+Protection works on what gets past the normal protection: 85% and 20% make 88%. The numbers are in `FellowshipBonus` in `Settings.json`, where `"Enabled": false` makes Fellowship buffs replace normal ones again. They win over the `StatModVal` of the Fellowship entries in `NinthCircle.Spells`. Heals and the cleanse aren't affected. Buffs cast before a change are brought up to date at the next login or cast.
+
+The game's own texts for levels 4 to 8 still show the old numbers; the trainer tells the right ones. The level 9 texts are in `ClientPatcher/Program.cs`.
+
+ACE's world database marks the level 8 Fellowship spells for skills as attribute spells, so they don't raise the skill. The mod corrects that in memory.
 
 Casting a level 9 one needs the patched client. In a `Spells` entry, `"Fellowship": true` makes a Fellowship spell of any self spell; add it to `ClientPatcher/Program.cs` as well.
 
