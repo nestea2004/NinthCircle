@@ -12,6 +12,11 @@ public partial class PatchClass(BasicMod mod, string settingsName = "Settings.js
         Settings = SettingsContainer.Settings;
         SetupSpells();
 
+        //Settings saved before the trainers moved to Adventurer's Haven
+        Settings.FellowshipTrainer.MoveToHaven();
+        if (Settings.NinthCircle.Trainer.MoveToHaven() is { } old)
+            ModManager.Log($"Ninth Circle trainer: moved to Adventurer's Haven from 0x{old.Cell:X8} [{old.X:0.00} {old.Y:0.00} {old.Z:0.00}] {old.RotationW} {old.RotationX} {old.RotationY} {old.RotationZ}");
+
         //Trainer weenie, quest and spawn. Needs the spells above to exist first.
         SetupTrainer();
         SetupFellowshipTrainer();

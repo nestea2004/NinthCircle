@@ -12,7 +12,7 @@ Set your server and Mods paths when you build (defaults are `C:\ACE\Server` and 
 dotnet build -c Release -p:ACEPath=/path/to/ACE/Server -p:ModsPath=/path/to/ACE/Mods
 ```
 
-The mod lands in `<ModsPath>/CustomSpells`. Start the server, stand where the trainer should go, and run `/ninthtrainer here`. No SQL import is needed.
+The mod lands in `<ModsPath>/CustomSpells`. Start the server, and the trainers stand in Adventurer's Haven. `/ninthtrainer here` moves the Archmage to where you stand. No SQL import is needed.
 
 ## Spell Customization
 
@@ -270,7 +270,9 @@ Spell ids must stay below 65536. If you change them, regenerate or edit the trai
 
 The mod builds the trainer, weenie **900900** "Archmage of the Ninth Circle", in memory at startup, along with her `NinthCircleTrained` quest (one solve per character). **No world database access is needed.**
 
-To place her, stand where she should be and run:
+She stands in Adventurer's Haven (dungeon 01AC), in the hall behind the first door, beside the Fellowship trainer and the class trainer of the [Classes mod](https://github.com/nestea2004/ACE/tree/master/Source/Mods/Classes), whose portals in the starter towns lead there. A `Settings.json` from before she moved, one without `"InHaven": true` under `Trainer`, has its spot replaced by this one each time the mod starts, until a command saves the file. The server's log tells the spot she left.
+
+To place her somewhere else, stand where she should be and run:
 
 ```
 /ninthtrainer here
@@ -291,7 +293,7 @@ Using her:
 3. **Otherwise:** a Yes/No dialog asks whether to pay.
 4. **On Yes:** she checks the notes again (in case they were dropped while the dialog was open), takes 2, teaches every spell in `NinthCircle.Spells` that isn't a Fellowship spell and stamps the quest.
 
-`NinthCircle.Trainer` settings: `Enabled`, `WeenieClassId`, `Name`, `Cost`, `CurrencyWcid`, `CurrencyName`, `Quest`, `Location`. Because the in-memory trainer reads the spell list from settings, she always teaches whatever spells are configured.
+`NinthCircle.Trainer` settings: `Enabled`, `WeenieClassId`, `Name`, `Cost`, `CurrencyWcid`, `CurrencyName`, `Quest`, `Location`, `InHaven`. Because the in-memory trainer reads the spell list from settings, she always teaches whatever spells are configured.
 
 **If you do have database access**, `SQL/900900 Archmage of the Ninth Circle.sql` is still included. When a weenie or quest with the same id or name already exists in the database, the mod uses that one and doesn't build its own. You can then spawn her with `/createinst 900900` as usual. Without the SQL import, `/createinst` can't find 900900 because it reads the database directly; use `/ninthtrainer here` instead. Note that the SQL version's spell list is fixed at the first 71 ids, so it doesn't teach the vital transfers or the Other spells (9072–9125). Use `/learnninth` for those.
 
@@ -415,7 +417,7 @@ Casting a level 9 one needs the patched client. In a `Spells` entry, `"Fellowshi
 
 ### Fellowship trainer
 
-The Professor of Fellowship Magic (weenie **900901**, in memory only) stands in Arwic, at the end of the row of Professors of Magic, and in Holtburg, east of the gem seller. Using her lists the levels and asks about them one at a time, from the lowest one the character still needs and can pay for, going up. **No** moves on to the next level.
+The Professor of Fellowship Magic (weenie **900901**, in memory only) stands in Adventurer's Haven, in the hall behind the first door. Using her lists the levels and asks about them one at a time, from the lowest one the character still needs and can pay for, going up. **No** moves on to the next level.
 
 | Level | Spells | Price in pyreals |
 |---|---|---|
@@ -428,7 +430,7 @@ The Professor of Fellowship Magic (weenie **900901**, in memory only) stands in 
 
 Someone who already knows part of a level pays only for the part that is missing. With the Bank mod, banked pyreals count.
 
-`FellowshipTrainer` in `Settings.json` holds `Enabled`, `WeenieClassId`, `Name`, `Levels` (prices) and `Places`. `/fellowtrainer here <name>` puts one where you stand, or moves the one of that name, and `/fellowtrainer remove <name>` takes one away (Developer).
+`FellowshipTrainer` in `Settings.json` holds `Enabled`, `WeenieClassId`, `Name`, `Levels` (prices), `Places` and `InHaven`. Without `"InHaven": true`, `Places` is replaced by the Haven, as for the Archmage. `/fellowtrainer here <name>` puts one where you stand, or moves the one of that name, and `/fellowtrainer remove <name>` takes one away (Developer).
 
 ## Client patch (retail client)
 

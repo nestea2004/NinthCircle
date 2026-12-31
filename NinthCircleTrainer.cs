@@ -45,6 +45,26 @@ public class TrainerSettings
     /// Spawn point. Null means the mod doesn't spawn her; you can still /create her by wcid.
     /// </summary>
     public TrainerLocation? Location { get; set; }
+
+    /// <summary>
+    /// False in a Settings.json from before she moved to Adventurer's Haven: her old spot gives way to the one there.
+    /// The file itself changes only when a command saves it, which writes true
+    /// </summary>
+    public bool InHaven { get; set; }
+
+    /// <summary>
+    /// Moves her once, and returns the spot she leaves
+    /// </summary>
+    public TrainerLocation? MoveToHaven()
+    {
+        if (InHaven)
+            return null;
+        var old = Location;
+        //In the hall behind the first door, looking at whoever comes in
+        Location = new() { Cell = 0x01AC0117, X = 33.5f, Y = -16f, Z = 0.005f, RotationZ = 0.7071f, RotationW = 0.7071f };
+        InHaven = true;
+        return old;
+    }
 }
 
 public partial class PatchClass

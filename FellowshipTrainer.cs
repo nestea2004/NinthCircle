@@ -30,11 +30,23 @@ public class FellowshipTrainerSettings
     /// </summary>
     public List<FellowshipTrainerPlace> Places { get; set; } = new()
     {
-        //At the end of the row of Professors of Magic
-        new() { Name = "Arwic", Cell = 0xC6A9000B, X = 26.5f, Y = 68.8f, Z = 42.005f, RotationZ = -0.537f, RotationW = 0.843f },
-        //By the inn, east of the gem seller and the class trainer
-        new() { Name = "Holtburg", Cell = 0xA9B4002A, X = 137f, Y = 31.5f, Z = 94.01f, RotationZ = -0.996f, RotationW = -0.091f },
+        //In the hall behind the first door, looking at whoever comes in. The class trainer of the Classes mod and the Archmage stand beside her
+        new() { Name = "Adventurer's Haven", Cell = 0x01AC0117, X = 33.5f, Y = -22f, Z = 0.005f, RotationZ = 0.7071f, RotationW = 0.7071f },
     };
+
+    /// <summary>
+    /// False in a Settings.json from when she stood in the towns: her places there, those set by hand too, give way to the Haven.
+    /// The file itself changes only when a command saves it, which writes true
+    /// </summary>
+    public bool InHaven { get; set; }
+
+    public void MoveToHaven()
+    {
+        if (InHaven)
+            return;
+        Places = new FellowshipTrainerSettings().Places;
+        InHaven = true;
+    }
 }
 
 /// <summary>
