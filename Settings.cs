@@ -19,6 +19,11 @@ public class Settings
     /// Level 9 spells extrapolated from each family's VII and VIII spells
     /// </summary>
     public NinthCircleSettings NinthCircle { get; set; } = new();
+
+    /// <summary>
+    /// Trainer who sells the Fellowship spells of levels 4 to 9
+    /// </summary>
+    public FellowshipTrainerSettings FellowshipTrainer { get; set; } = new();
 }
 
 public record struct SetTier(uint NumEquipped, List<SpellId> Spells);

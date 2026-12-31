@@ -14,6 +14,7 @@ public partial class PatchClass(BasicMod mod, string settingsName = "Settings.js
 
         //Trainer weenie, quest and spawn. Needs the spells above to exist first.
         SetupTrainer();
+        SetupFellowshipTrainer();
     }
 
     //Re-applied after /clearcache wipes the spell cache
@@ -35,6 +36,7 @@ public partial class PatchClass(BasicMod mod, string settingsName = "Settings.js
     public override void Stop()
     {
         base.Stop();
+        TeardownFellowshipTrainer();
         TeardownTrainer();
         TeardownNinthCircle();
     }

@@ -220,7 +220,7 @@ The below updates the `Adepts` `EquipmentSet` to have two tiers (@ 3/4 equipped)
 
 ## Level 9 spells (Ninth Circle)
 
-`NinthCircle.cs` adds level 9 ("IX") versions of 125 spells: self buffs, vital transfers and war spells (9001–9077), plus the "Other" versions of every self spell (9078–9125). Each one is built at startup from its family's **VII** and **VIII** (Incantation) spells, read from your own dat and world database:
+`NinthCircle.cs` adds 161 level 9 ("IX") spells: self buffs, vital transfers and war spells (9001–9077), the "Other" versions of every self spell (9078–9125), and [Fellowship spells](#fellowship-spells) (9126–9161). Each one is built at startup from its family's **VII** and **VIII** (Incantation) spells, read from your own dat and world database:
 
 ```
 IX = VIII + (VIII - VII)
@@ -256,7 +256,7 @@ A few fixes keep the numbers sane:
 | `MinDuration` | `10800` | Shortest duration in seconds for IX spells that have one (3 hours) |
 | `EffectScale` | `1.75` | VIII effect × this for spells without a fixed value. `null` uses the VII → VIII step |
 | `NameSuffix` | `" IX"` | "Incantation of Strength Self" becomes "Strength Self IX" |
-| `Spells` | 125 entries (spells added in a later version are appended to an older saved list automatically) | `Previous` (VII), `Template` (VIII), `Id` |
+| `Spells` | 161 entries (spells added in a later version are appended to an older saved list automatically) | `Previous` (VII), `Template` (VIII), `Id` |
 
 Any entry can override the extrapolation with `Name`, `StatModVal`, `BaseIntensity`, `Variance`, `Boost`, `BoostVariance`, `Power`, `BaseMana` or `Duration`:
 
@@ -289,7 +289,7 @@ Using her:
 1. **Already trained:** she says there's nothing left to teach.
 2. **Fewer than 2 Trade Notes (250,000) (wcid 20630):** she tells you to come back with them.
 3. **Otherwise:** a Yes/No dialog asks whether to pay.
-4. **On Yes:** she checks the notes again (in case they were dropped while the dialog was open), takes 2, teaches every spell in `NinthCircle.Spells` and stamps the quest.
+4. **On Yes:** she checks the notes again (in case they were dropped while the dialog was open), takes 2, teaches every spell in `NinthCircle.Spells` that isn't a Fellowship spell and stamps the quest.
 
 `NinthCircle.Trainer` settings: `Enabled`, `WeenieClassId`, `Name`, `Cost`, `CurrencyWcid`, `CurrencyName`, `Quest`, `Location`. Because the in-memory trainer reads the spell list from settings, she always teaches whatever spells are configured.
 
@@ -304,7 +304,7 @@ Using her:
 
 ### Client caveat
 
-The retail client draws the spellbook from its own `client_portal.dat`, which has no spell ids 9001–9125. The server side works fully: learning, casting with `/castspell`, stacking and damage. But a stock client may show these spells as blank or unknown, or not list them at all, until its spell table has matching entries. A custom client (or a patched dat) that knows these ids is needed for them to appear and be castable from the spellbar.
+The retail client draws the spellbook from its own `client_portal.dat`, which has no spell ids 9001–9161. The server side works fully: learning, casting with `/castspell`, stacking and damage. But a stock client may show these spells as blank or unknown, or not list them at all, until its spell table has matching entries. A custom client (or a patched dat) that knows these ids is needed for them to appear and be castable from the spellbar.
 
 ### Spell list
 
@@ -384,9 +384,36 @@ The retail client draws the spellbook from its own `client_portal.dat`, which ha
 
 VII/VIII values shown are from ACE-World-16PY-Patches. "?" means the value lives in the base world database release rather than the patch set; the mod reads it from your database at startup.
 
+## Fellowship spells
+
+These reach every member of the caster's fellowship (or only the caster, outside one), at any distance. Each member adds 10 to the mana cost.
+
+* **Levels 4 to 8** are the game's own 24 families: 6 attributes, 7 protections, 3 regenerations and 8 magic and defense skills. Every client has them, so they work without the client patch.
+* **9126–9149** are level 9 versions of those 24, with the same strength as the other level 9 buffs.
+* **9150–9161** are new, made from self spells: Heal, Revitalize, Mana Boost, Armor, the five weapon masteries, Void Magic Mastery, Summoning Mastery, and Cleansing, which removes every negative enchantment up to power 450.
+
+Casting a level 9 one needs the patched client. In a `Spells` entry, `"Fellowship": true` makes a Fellowship spell of any self spell; add it to `ClientPatcher/Program.cs` as well.
+
+### Fellowship trainer
+
+The Professor of Fellowship Magic (weenie **900901**, in memory only) stands in Arwic, at the end of the row of Professors of Magic, and in Holtburg, east of the gem seller. Using her lists the levels and asks about them one at a time, starting with the best one the character can cast and pay for. **No** moves on to the next.
+
+| Level | Spells | Price in pyreals |
+|---|---|---|
+| 4 | 24 | 10,000 |
+| 5 | 24 | 25,000 |
+| 6 | 24 | 50,000 |
+| 7 | 24 | 100,000 |
+| 8 | 24 | 250,000 |
+| 9 | 36 | 500,000 |
+
+Someone who already knows part of a level pays only for the part that is missing. With the Bank mod, banked pyreals count.
+
+`FellowshipTrainer` in `Settings.json` holds `Enabled`, `WeenieClassId`, `Name`, `Levels` (prices) and `Places`. `/fellowtrainer here <name>` puts one where you stand, or moves the one of that name, and `/fellowtrainer remove <name>` takes one away (Developer).
+
 ## Client patch (retail client)
 
-The retail client only shows spells that are in its own `client_portal.dat`. Spells 9001-9125 aren't there, so without this patch they don't appear in the spellbook, on favorites bars or in the buff list, even though the server applies them.
+The retail client only shows spells that are in its own `client_portal.dat`. Spells 9001-9161 aren't there, so without this patch they don't appear in the spellbook, on favorites bars or in the buff list, even though the server applies them.
 
 `ClientPatcher` adds them. Each IX spell copies its VIII spell (icon, school, category, components, effects) and gets the same name, mana and duration the server mod calculates. Its Power stays at the VIII value on the client, because the client works out the spellbook level from Power and has no IX filter. The server still uses the real IX Power. Numbers in the description are moved forward the same way.
 

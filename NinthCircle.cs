@@ -1,4 +1,5 @@
 using ACE.Database;
+using ACE.DatLoader.Entity;
 
 namespace CustomSpells;
 
@@ -25,6 +26,13 @@ public class NinthSpell
     public float? Proportion { get; set; }
     public float? LossPercent { get; set; }
     public int? TransferCap { get; set; }
+    public int? MaxPower { get; set; }
+
+    /// <summary>
+    /// Reaches the caster's whole fellowship. A Template that isn't a Fellowship spell itself is turned into one.
+    /// The Fellowship trainer teaches these, not the Archmage.
+    /// </summary>
+    public bool Fellowship { get; set; }
 
     public NinthSpell() { }
     public NinthSpell(SpellId previous, SpellId template, uint id)
@@ -210,6 +218,44 @@ public class NinthCircleSettings
         new(SpellId.SwiftKillerOther7, SpellId.SwiftKillerOther8, 9123),
         new(SpellId.SpiritDrinkerOther7, SpellId.SpiritDrinkerOther8, 9124),
         new(SpellId.HermeticLinkOther7, SpellId.HermeticLinkOther8, 9125),
+        // Fellowship versions of the level 8 Fellowship spells every client has
+        new(SpellId.CoordinationFellowship7, SpellId.CoordinationFellowship8, 9126) { Fellowship = true, StatModVal = 80 },
+        new(SpellId.EnduranceFellowship7, SpellId.EnduranceFellowship8, 9127) { Fellowship = true, StatModVal = 80 },
+        new(SpellId.FocusFellowship7, SpellId.FocusFellowship8, 9128) { Fellowship = true, StatModVal = 80 },
+        new(SpellId.QuicknessFellowship7, SpellId.QuicknessFellowship8, 9129) { Fellowship = true, StatModVal = 80 },
+        new(SpellId.SelfFellowship7, SpellId.SelfFellowship8, 9130) { Fellowship = true, StatModVal = 80 },
+        new(SpellId.StrengthFellowship7, SpellId.StrengthFellowship8, 9131) { Fellowship = true, StatModVal = 80 },
+        new(SpellId.AcidProtectionFellowship7, SpellId.AcidProtectionFellowship8, 9132) { Fellowship = true, StatModVal = 0.15f },
+        new(SpellId.BladeProtectionFellowship7, SpellId.BladeProtectionFellowship8, 9133) { Fellowship = true, StatModVal = 0.15f },
+        new(SpellId.BludgeonProtectionFellowship7, SpellId.BludgeonProtectionFellowship8, 9134) { Fellowship = true, StatModVal = 0.15f },
+        new(SpellId.ColdProtectionFellowship7, SpellId.ColdProtectionFellowship8, 9135) { Fellowship = true, StatModVal = 0.15f },
+        new(SpellId.FireProtectionFellowship7, SpellId.FireProtectionFellowship8, 9136) { Fellowship = true, StatModVal = 0.15f },
+        new(SpellId.LightningProtectionFellowship7, SpellId.LightningProtectionFellowship8, 9137) { Fellowship = true, StatModVal = 0.15f },
+        new(SpellId.PierceProtectionFellowship7, SpellId.PierceProtectionFellowship8, 9138) { Fellowship = true, StatModVal = 0.15f },
+        new(SpellId.ManaRenewalFellowship7, SpellId.ManaRenewalFellowship8, 9139) { Fellowship = true },
+        new(SpellId.RegenerationFellowship7, SpellId.RegenerationFellowship8, 9140) { Fellowship = true },
+        new(SpellId.RejuvenationFellowship7, SpellId.RejuvenationFellowship8, 9141) { Fellowship = true },
+        new(SpellId.CreatureEnchantmentMasteryFellow7, SpellId.CreatureEnchantmentMasteryFellow8, 9142) { Fellowship = true, StatModVal = 80 },
+        new(SpellId.ImpregnabilityFellowship7, SpellId.ImpregnabilityFellowship8, 9143) { Fellowship = true, StatModVal = 80 },
+        new(SpellId.InvulnerabilityFellowship7, SpellId.InvulnerabilityFellowship8, 9144) { Fellowship = true, StatModVal = 80 },
+        new(SpellId.ItemEnchantmentMasteryFellow7, SpellId.ItemEnchantmentMasteryFellow8, 9145) { Fellowship = true, StatModVal = 80 },
+        new(SpellId.LifeMagicMasteryFellow7, SpellId.LifeMagicMasteryFellow8, 9146) { Fellowship = true, StatModVal = 80 },
+        new(SpellId.MagicResistanceFellowship7, SpellId.MagicResistanceFellowship8, 9147) { Fellowship = true, StatModVal = 80 },
+        new(SpellId.ManaConversionMasteryFellow7, SpellId.ManaConversionMasteryFellow8, 9148) { Fellowship = true, StatModVal = 80 },
+        new(SpellId.WarMagicMasteryFellow7, SpellId.WarMagicMasteryFellow8, 9149) { Fellowship = true, StatModVal = 80 },
+        // Fellowship spells the game never had, made from self spells
+        new(SpellId.HealSelf7, SpellId.HealSelf8, 9150) { Fellowship = true, Name = "Fellowship Heal IX" },
+        new(SpellId.RevitalizeSelf7, SpellId.RevitalizeSelf8, 9151) { Fellowship = true, Name = "Fellowship Revitalize IX" },
+        new(SpellId.ManaBoostSelf7, SpellId.ManaBoostSelf8, 9152) { Fellowship = true, Name = "Fellowship Mana Boost IX" },
+        new(SpellId.ArmorSelf7, SpellId.ArmorSelf8, 9153) { Fellowship = true, Name = "Fellowship Armor IX", StatModVal = 500 },
+        new(SpellId.HeavyWeaponsMasterySelf7, SpellId.HeavyWeaponsMasterySelf8, 9154) { Fellowship = true, Name = "Fellowship Heavy Weapon Mastery IX", StatModVal = 80 },
+        new(SpellId.LightWeaponsMasterySelf7, SpellId.LightWeaponsMasterySelf8, 9155) { Fellowship = true, Name = "Fellowship Light Weapon Mastery IX", StatModVal = 80 },
+        new(SpellId.FinesseWeaponsMasterySelf7, SpellId.FinesseWeaponsMasterySelf8, 9156) { Fellowship = true, Name = "Fellowship Finesse Weapon Mastery IX", StatModVal = 80 },
+        new(SpellId.MissileWeaponsMasterySelf7, SpellId.MissileWeaponsMasterySelf8, 9157) { Fellowship = true, Name = "Fellowship Missile Weapon Mastery IX", StatModVal = 80 },
+        new(SpellId.TwoHandedMasterySelf7, SpellId.TwoHandedMasterySelf8, 9158) { Fellowship = true, Name = "Fellowship Two Handed Combat Mastery IX", StatModVal = 80 },
+        new(SpellId.VoidMagicMasterySelf7, SpellId.VoidMagicMasterySelf8, 9159) { Fellowship = true, Name = "Fellowship Void Magic Mastery IX", StatModVal = 80 },
+        new(SpellId.SummoningMasterySelf7, SpellId.SummoningMasterySelf8, 9160) { Fellowship = true, Name = "Fellowship Summoning Mastery IX", StatModVal = 80 },
+        new(SpellId.DispelAllBadSelf7, SpellId.DispelAllBadSelf8, 9161) { Fellowship = true, Name = "Fellowship Cleansing IX", MaxPower = 450 },
     };
 }
 
@@ -254,6 +300,12 @@ public partial class PatchClass
         }
 
         CustomizeSpells(ninthSpells.Select(x => x.Spell).ToList());
+
+        //Extra mana for each fellow, as the game's own Fellowship spells have
+        foreach (var (def, _) in ninthSpells.Where(x => x.Def.Fellowship))
+            if (DatManager.PortalDat.SpellTable.Spells.TryGetValue(def.Id, out var spell) && spell.ManaMod == 0)
+                spell.ManaMod = 10;
+
         ModManager.Log($"Created {ninthSpells.Count} level 9 spells (ids {settings.Spells.Min(x => x.Id)}-{settings.Spells.Max(x => x.Id)})");
     }
 
@@ -340,7 +392,37 @@ public partial class PatchClass
         if (db8.StatModVal is > 0 and < 1 && c.StatModVal is <= 0.05f)
             c.StatModVal = 0.05f;
 
+        if (def.MaxPower is not null)
+            c.MaxPower = def.MaxPower;
+        if (def.Fellowship)
+            MakeFellowship(c, sb8);
+
         return c;
+    }
+
+    const uint FellowshipTalisman = 190;
+
+    /// <summary>
+    /// Turns a self spell into a Fellowship spell, the way the game's own differ from their self versions: spell type, flags, range
+    /// and the talisman that ends the formula. ClientPatcher does the same.
+    /// </summary>
+    static void MakeFellowship(SpellCustomization c, SpellBase self)
+    {
+        var type = self.MetaSpellType switch
+        {
+            SpellType.Enchantment => SpellType.FellowEnchantment,
+            SpellType.Boost => SpellType.FellowBoost,
+            SpellType.Dispel => SpellType.FellowDispel,
+            _ => self.MetaSpellType,
+        };
+        if (type == self.MetaSpellType)
+            return; //already one
+
+        c.MetaSpellType = type;
+        c.Bitfield = ((SpellFlags)self.Bitfield | SpellFlags.FellowshipSpell) & ~SpellFlags.FastCast;
+        c.BaseRangeConstant = 5;
+        c.BaseRangeMod = 0.25f;
+        c.Formula = self.Formula.SkipLast(1).Append(FellowshipTalisman).ToList();
     }
 
     /// <summary>

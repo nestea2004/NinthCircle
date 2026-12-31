@@ -217,7 +217,7 @@ public partial class PatchClass
         const string hasNotes = "NinthCircleHasNotes", pay = "NinthCirclePay", paid = "NinthCirclePaid";
 
         var teach = new List<PropertiesEmoteAction> { TakeItems(t.CurrencyWcid, t.Cost) };
-        teach.AddRange(Settings.NinthCircle.Spells.Select(s => Act(EmoteType.TeachSpell, spellId: (int)s.Id)));
+        teach.AddRange(Settings.NinthCircle.Spells.Where(s => !s.Fellowship).Select(s => Act(EmoteType.TeachSpell, spellId: (int)s.Id)));
         teach.Add(Act(EmoteType.StampQuest, t.Quest));
         teach.Add(Tell("It is done. Your spellbook now holds the Ninth Circle."));
 
@@ -381,6 +381,7 @@ public partial class PatchClass
     {
         if (Trainer is { Enabled: true })
             InjectTrainerData();
+        InjectFellowshipTrainer();
     }
 
     [HarmonyPostfix]
@@ -436,13 +437,16 @@ public partial class PatchClass
         }
 
         //Saving Settings.json makes the mod reload, which despawns and respawns her
+        SaveSettings(player, arg == "here" ? "Ninth Circle trainer will spawn here." : "Ninth Circle trainer spawn removed.");
+    }
+
+    static void SaveSettings(Player player, string done)
+    {
         try
         {
             var path = Path.Combine(Mod.Instance.ModPath, "Settings.json");
             File.WriteAllText(path, JsonSerializer.Serialize(Settings, settingsJson));
-            player.SendMessage(arg == "here"
-                ? $"Ninth Circle trainer will spawn here. Saved to {path}"
-                : "Ninth Circle trainer spawn removed.");
+            player.SendMessage($"{done} Saved to {path}");
         }
         catch (Exception ex)
         {
