@@ -396,7 +396,7 @@ Casting a level 9 one needs the patched client. In a `Spells` entry, `"Fellowshi
 
 ### Fellowship trainer
 
-The Professor of Fellowship Magic (weenie **900901**, in memory only) stands in Arwic, at the end of the row of Professors of Magic, and in Holtburg, east of the gem seller. Using her lists the levels and asks about them one at a time, starting with the best one the character can cast and pay for. **No** moves on to the next.
+The Professor of Fellowship Magic (weenie **900901**, in memory only) stands in Arwic, at the end of the row of Professors of Magic, and in Holtburg, east of the gem seller. Using her lists the levels and asks about them one at a time, from the lowest one the character still needs and can pay for, going up. **No** moves on to the next level.
 
 | Level | Spells | Price in pyreals |
 |---|---|---|

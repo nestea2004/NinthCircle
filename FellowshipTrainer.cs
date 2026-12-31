@@ -223,9 +223,8 @@ public partial class PatchClass
             return;
 
         var pyreals = Pyreals(player);
-        var skill = Math.Max(player.GetCreatureSkill(Skill.CreatureEnchantment).Current, player.GetCreatureSkill(Skill.LifeMagic).Current);
         var text = new StringBuilder("I teach spells that reach your whole fellowship:");
-        var offers = new List<(FellowshipSet Set, bool Castable)>();
+        var offers = new Queue<FellowshipSet>();
 
         foreach (var set in t.Levels.OrderBy(x => x.Level))
         {
@@ -241,16 +240,15 @@ public partial class PatchClass
             var price = FellowshipPrice(set, missing, all.Count);
             text.Append($"\n  Level {set.Level}: {missing} spells for {price:N0} pyreals");
             if (price <= pyreals)
-                offers.Add((set, skill >= all.Max(x => new Spell(x).Power)));
+                offers.Enqueue(set);
         }
 
         if (offers.Count == 0)
             text.Append($"\nYou have {pyreals:N0} pyreals. Come back when there is something here you need and can pay for.");
         player.SendMessage(text.ToString());
 
-        //First the best level they can cast, then the ones below it, then those they still have to grow into
-        AskFellowshipLevel(player, new Queue<FellowshipSet>(offers.Where(x => x.Castable).OrderByDescending(x => x.Set.Level)
-            .Concat(offers.Where(x => !x.Castable).OrderBy(x => x.Set.Level)).Select(x => x.Set)));
+        //From the lowest level they don't have yet, going up
+        AskFellowshipLevel(player, offers);
     }
 
     static void AskFellowshipLevel(Player player, Queue<FellowshipSet> offers)
